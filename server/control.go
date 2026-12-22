@@ -471,7 +471,7 @@ func NewControl(ctx context.Context, sessionCtx *SessionContext) (*Control, erro
 	}
 	ctl.lastPing.Store(time.Now())
 
-	ctl.msgDispatcher = msg.NewDispatcher(sessionCtx.Conn)
+	ctl.msgDispatcher = msg.NewControlDispatcher(sessionCtx.Conn, 8*time.Second)
 	ctl.registerMsgHandlers()
 	ctl.msgTransporter = transport.NewMessageTransporter(ctl.msgDispatcher)
 	return ctl, nil
@@ -620,6 +620,8 @@ func (ctl *Control) GetWorkConn() (workConn *proxy.WorkConn, err error) {
 		xl.Debugf("get work connection from pool")
 	default:
 		// no work connections available in the poll, send message to frpc to get more
+		timer := time.NewTimer(time.Duration(ctl.sessionCtx.ServerCfg.UserConnTimeout) * time.Second)
+		defer timer.Stop()
 		if err := ctl.msgDispatcher.Send(&msg.ReqWorkConn{}); err != nil {
 			return nil, fmt.Errorf("control is already closed")
 		}
@@ -632,7 +634,9 @@ func (ctl *Control) GetWorkConn() (workConn *proxy.WorkConn, err error) {
 				return
 			}
 
-		case <-time.After(time.Duration(ctl.sessionCtx.ServerCfg.UserConnTimeout) * time.Second):
+		case <-ctl.msgDispatcher.Done():
+			return nil, pkgerr.ErrCtlClosed
+		case <-timer.C:
 			err = fmt.Errorf("timeout trying to get work connection")
 			xl.Warnf("%v", err)
 			return
@@ -652,7 +656,7 @@ func (ctl *Control) heartbeatWorker() {
 	xl := ctl.xl
 	wait.Until(func() {
 		if time.Since(ctl.lastPing.Load().(time.Time)) > time.Duration(ctl.sessionCtx.ServerCfg.Transport.HeartbeatTimeout)*time.Second {
-			xl.Warnf("heartbeat timeout")
+			xl.Warnf("heartbeat timeout: last valid heartbeat %s ago", time.Since(ctl.lastPing.Load().(time.Time)).Round(time.Millisecond))
 			_ = ctl.Close()
 			return
 		}

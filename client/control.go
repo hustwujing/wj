@@ -90,7 +90,7 @@ func NewControl(ctx context.Context, sessionCtx *SessionContext) (*Control, erro
 	}
 	ctl.lastPong.Store(time.Now())
 
-	ctl.msgDispatcher = msg.NewDispatcher(sessionCtx.Conn)
+	ctl.msgDispatcher = msg.NewControlDispatcher(sessionCtx.Conn, 8*time.Second)
 	ctl.registerMsgHandlers()
 	ctl.msgTransporter = transport.NewMessageTransporter(ctl.msgDispatcher)
 
@@ -137,12 +137,20 @@ func (ctl *Control) handleReqWorkConn(_ msg.Message) {
 		workConn.Close()
 		return
 	}
+	if err = workConn.SetWriteDeadline(time.Now().Add(8 * time.Second)); err != nil {
+		workConn.Close()
+		return
+	}
 	if err = workConn.WriteMsg(m); err != nil {
 		xl.Warnf("work connection write to server error: %v", err)
 		workConn.Close()
 		return
 	}
 
+	if err = workConn.SetWriteDeadline(time.Time{}); err != nil {
+		workConn.Close()
+		return
+	}
 	var startMsg msg.StartWorkConn
 	if err = workConn.ReadMsgInto(&startMsg); err != nil {
 		xl.Tracef("work connection closed before response StartWorkConn message: %v", err)
@@ -249,7 +257,9 @@ func (ctl *Control) heartbeatWorker() {
 				xl.Warnf("error during ping authentication: %v, skip sending ping message", err)
 				return false, err
 			}
-			_ = ctl.msgDispatcher.Send(pingMsg)
+			if err := ctl.msgDispatcher.Send(pingMsg); err != nil {
+				return false, err
+			}
 			return false, nil
 		}
 
@@ -269,7 +279,7 @@ func (ctl *Control) heartbeatWorker() {
 	if ctl.sessionCtx.Common.Transport.HeartbeatInterval > 0 && ctl.sessionCtx.Common.Transport.HeartbeatTimeout > 0 {
 		go wait.Until(func() {
 			if time.Since(ctl.lastPong.Load().(time.Time)) > time.Duration(ctl.sessionCtx.Common.Transport.HeartbeatTimeout)*time.Second {
-				xl.Warnf("heartbeat timeout")
+				xl.Warnf("heartbeat timeout: last valid heartbeat %s ago", time.Since(ctl.lastPong.Load().(time.Time)).Round(time.Millisecond))
 				ctl.closeSession()
 				return
 			}

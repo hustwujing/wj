@@ -109,7 +109,8 @@ func AsyncHandler(f func(Message)) func(Message) {
 
 // Dispatcher is used to send messages to net.Conn or register handlers for messages read from net.Conn.
 type Dispatcher struct {
-	rw ReadWriter
+	rw             ReadWriter
+	controlTimeout time.Duration
 
 	sendCh      chan Message
 	doneCh      chan struct{}
@@ -153,13 +154,35 @@ func (d *Dispatcher) stop() {
 	})
 }
 
+// NewControlDispatcher limits stalls on the ordered control channel only.
+// Data streams and idle work connections do not inherit this deadline.
+func NewControlDispatcher(conn *Conn, timeout time.Duration) *Dispatcher {
+	d := NewDispatcher(conn)
+	d.controlTimeout = timeout
+	return d
+}
+
+func (d *Dispatcher) write(m Message) error {
+	if d.controlTimeout <= 0 {
+		return d.rw.WriteMsg(m)
+	}
+	conn := d.rw.(*Conn)
+	if err := conn.SetWriteDeadline(time.Now().Add(d.controlTimeout)); err != nil {
+		return err
+	}
+	if err := conn.WriteMsg(m); err != nil {
+		return err
+	}
+	return conn.SetWriteDeadline(time.Time{})
+}
+
 func (d *Dispatcher) sendLoop() {
 	for {
 		select {
 		case <-d.stopCh:
 			return
 		case m := <-d.sendCh:
-			if err := d.rw.WriteMsg(m); err != nil {
+			if err := d.write(m); err != nil {
 				d.stop()
 				return
 			}
@@ -199,7 +222,17 @@ func (d *Dispatcher) Send(m Message) error {
 }
 
 func (d *Dispatcher) enqueue(m Message) error {
+	var deadline <-chan time.Time
+	if d.controlTimeout > 0 {
+		timer := time.NewTimer(d.controlTimeout)
+		defer timer.Stop()
+		deadline = timer.C
+	}
 	select {
+	case <-deadline:
+		// Dropping a control message silently leaves the two peers inconsistent.
+		d.stop()
+		return context.DeadlineExceeded
 	case <-d.stopCh:
 		return io.EOF
 	case d.sendCh <- m:
