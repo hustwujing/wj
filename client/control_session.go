@@ -134,6 +134,9 @@ type loginExchangeResult struct {
 }
 
 func (d *controlSessionDialer) exchangeLogin(conn net.Conn, loginMsg *msg.Login) (*loginExchangeResult, error) {
+	if err := conn.SetWriteDeadline(time.Now().Add(8 * time.Second)); err != nil {
+		return nil, err
+	}
 	rw := msg.NewV1ReadWriter(conn)
 	var wireConn *wire.Conn
 	var clientHello wire.ClientHello
@@ -168,7 +171,12 @@ func (d *controlSessionDialer) exchangeLogin(conn net.Conn, loginMsg *msg.Login)
 		return nil, err
 	}
 
-	_ = conn.SetReadDeadline(time.Now().Add(10 * time.Second))
+	if err := conn.SetWriteDeadline(time.Time{}); err != nil {
+		return nil, err
+	}
+	if err := conn.SetReadDeadline(time.Now().Add(10 * time.Second)); err != nil {
+		return nil, err
+	}
 	defer func() {
 		_ = conn.SetReadDeadline(time.Time{})
 	}()

@@ -221,7 +221,13 @@ func (d *Dispatcher) Send(m Message) error {
 	return d.enqueue(m)
 }
 
-func (d *Dispatcher) enqueue(m Message) error {
+func (d *Dispatcher) enqueue(m Message) error { return d.SendContext(context.Background(), m) }
+
+// SendContext lets a work request expire without killing a healthy session.
+func (d *Dispatcher) SendContext(ctx context.Context, m Message) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	var deadline <-chan time.Time
 	if d.controlTimeout > 0 {
 		timer := time.NewTimer(d.controlTimeout)
@@ -229,6 +235,8 @@ func (d *Dispatcher) enqueue(m Message) error {
 		deadline = timer.C
 	}
 	select {
+	case <-ctx.Done():
+		return ctx.Err()
 	case <-deadline:
 		// Dropping a control message silently leaves the two peers inconsistent.
 		d.stop()

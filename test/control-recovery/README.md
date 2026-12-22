@@ -21,3 +21,12 @@ python3 test/control-recovery/recovery.py
 默认分支 control-reliability 维护自有版本。v0.72.0-updream.1 对应首次部署的源码，原构建自动嵌入了外层仓库的 Git 信息。比较构建时应对两份源码统一使用上面的构建参数。
 
 后续修复在本仓库提交。升级时从 fatedier/frp 选取明确的上游标签，在独立分支合并并检查控制通道、心跳、工作连接和认证的变化。通过单元测试和回环恢复测试后，先提交，再标记 vX.Y.Z-updream.N，记录两端二进制校验值和回滚版本。部署配置、凭据及二进制不进源码库。
+
+v0.72.0-updream.2 bounds login writes to 8 seconds and limits simultaneous
+work dials and registrations to 32 per client control session. A saturated
+client skips additional dial requests. The server waits for any available
+connection within its existing userConnTimeout budget, shared across queueing,
+pool retries and startup writes. Entries older than five minutes are retired
+when another attempt is available. This is not a liveness guarantee against
+silent packet loss. Heartbeat diagnostics measure the interval between replies,
+not round-trip time. Existing reconnect jitter is unchanged.

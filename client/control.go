@@ -68,7 +68,8 @@ type Control struct {
 	doneCh chan struct{}
 
 	// of time.Time, last time got the Pong message
-	lastPong atomic.Value
+	lastPong  atomic.Value
+	workSlots chan struct{}
 
 	// The role of msgTransporter is similar to HTTP2.
 	// It allows multiple messages to be sent simultaneously on the same control connection.
@@ -87,6 +88,7 @@ func NewControl(ctx context.Context, sessionCtx *SessionContext) (*Control, erro
 		xl:         xlog.FromContextSafe(ctx),
 		sessionCtx: sessionCtx,
 		doneCh:     make(chan struct{}),
+		workSlots:  make(chan struct{}, 32),
 	}
 	ctl.lastPong.Store(time.Now())
 
@@ -123,6 +125,12 @@ func (ctl *Control) SetInWorkConnCallback(cb func(*v1.ProxyBaseConfig, net.Conn,
 
 func (ctl *Control) handleReqWorkConn(_ msg.Message) {
 	xl := ctl.xl
+	released := false
+	defer func() {
+		if !released {
+			<-ctl.workSlots
+		}
+	}()
 	workConn, err := ctl.connectServer()
 	if err != nil {
 		xl.Warnf("start new connection to server error: %v", err)
@@ -151,6 +159,8 @@ func (ctl *Control) handleReqWorkConn(_ msg.Message) {
 		workConn.Close()
 		return
 	}
+	<-ctl.workSlots
+	released = true
 	var startMsg msg.StartWorkConn
 	if err = workConn.ReadMsgInto(&startMsg); err != nil {
 		xl.Tracef("work connection closed before response StartWorkConn message: %v", err)
@@ -203,8 +213,12 @@ func (ctl *Control) handlePong(m msg.Message) {
 		ctl.closeSession()
 		return
 	}
+	gap := time.Since(ctl.lastPong.Load().(time.Time))
 	ctl.lastPong.Store(time.Now())
-	xl.Debugf("receive heartbeat from server")
+	xl.Debugf("receive heartbeat from server; interval=%s", gap.Round(time.Millisecond))
+	if interval := ctl.sessionCtx.Common.Transport.HeartbeatInterval; interval > 0 && gap > time.Duration(interval)*2*time.Second {
+		xl.Warnf("delayed heartbeat; interval=%s", gap.Round(time.Millisecond))
+	}
 }
 
 // closeSession closes the control connection.
@@ -238,7 +252,15 @@ func (ctl *Control) connectServer() (*msg.Conn, error) {
 }
 
 func (ctl *Control) registerMsgHandlers() {
-	ctl.msgDispatcher.RegisterHandler(&msg.ReqWorkConn{}, msg.AsyncHandler(ctl.handleReqWorkConn))
+	ctl.msgDispatcher.RegisterHandler(&msg.ReqWorkConn{}, func(m msg.Message) {
+		// Never block the control reader or spawn unbounded dial goroutines.
+		select {
+		case ctl.workSlots <- struct{}{}:
+			go ctl.handleReqWorkConn(m)
+		default:
+			ctl.xl.Debugf("work dial capacity reached")
+		}
+	})
 	ctl.msgDispatcher.RegisterHandler(&msg.NewProxyResp{}, ctl.handleNewProxyResp)
 	ctl.msgDispatcher.RegisterHandler(&msg.NatHoleResp{}, ctl.handleNatHoleResp)
 	ctl.msgDispatcher.RegisterHandler(&msg.Pong{}, ctl.handlePong)

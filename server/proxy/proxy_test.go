@@ -16,8 +16,10 @@ package proxy
 
 import (
 	"context"
+	"io"
 	"net"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 
@@ -88,7 +90,7 @@ func getStartWorkConnFromPool(t *testing.T, cfg v1.ProxyConfigurer, wireProtocol
 		poolCount:    0,
 		ctx:          context.Background(),
 		wireProtocol: wireProtocol,
-		getWorkConnFn: func() (*WorkConn, error) {
+		getWorkConnFn: func(context.Context) (*WorkConn, error) {
 			return NewWorkConn(serverMsgConn), nil
 		},
 	}
@@ -106,4 +108,41 @@ func getStartWorkConnFromPool(t *testing.T, cfg v1.ProxyConfigurer, wireProtocol
 	require.NoError(t, clientMsgConn.ReadMsgInto(&startMsg))
 	require.NoError(t, <-errCh)
 	return startMsg
+}
+
+func TestStartWorkConnBlockedWrite(t *testing.T) {
+	a, b := net.Pipe()
+	defer a.Close()
+	defer b.Close()
+	w := NewWorkConn(msg.NewConn(a, msg.NewV1ReadWriter(a)))
+	start := time.Now()
+	_, err := w.startBefore(&msg.StartWorkConn{}, start.Add(40*time.Millisecond))
+	require.Error(t, err)
+	require.Less(t, time.Since(start), time.Second)
+}
+
+func TestOldPoolEntrySharesBudgetWithReplacement(t *testing.T) {
+	a, b := net.Pipe()
+	defer a.Close()
+	defer b.Close()
+	stale := NewWorkConn(msg.NewConn(a, msg.NewV1ReadWriter(a)))
+	stale.created = time.Now().Add(-6 * time.Minute)
+	calls := 0
+	var first time.Time
+	p := &BaseProxy{ctx: context.Background(), poolCount: 3, getWorkConnFn: func(ctx context.Context) (*WorkConn, error) {
+		calls++
+		deadline, ok := ctx.Deadline()
+		require.True(t, ok)
+		if calls == 1 {
+			first = deadline
+			return stale, nil
+		}
+		require.Equal(t, first, deadline)
+		return nil, context.DeadlineExceeded
+	}}
+	_, err := p.GetWorkConnFromPool(nil, nil)
+	require.ErrorIs(t, err, context.DeadlineExceeded)
+	require.Equal(t, 2, calls)
+	_, err = b.Read(make([]byte, 1))
+	require.ErrorIs(t, err, io.EOF)
 }

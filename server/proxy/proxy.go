@@ -47,15 +47,25 @@ func RegisterProxyFactory(proxyConfType reflect.Type, factory func(*BaseProxy) P
 }
 
 type WorkConn struct {
-	conn *msg.Conn
+	conn    *msg.Conn
+	created time.Time
 }
 
 func NewWorkConn(conn *msg.Conn) *WorkConn {
-	return &WorkConn{conn: conn}
+	return &WorkConn{conn: conn, created: time.Now()}
 }
 
 func (c *WorkConn) Start(m *msg.StartWorkConn) (net.Conn, error) {
+	return c.startBefore(m, time.Now().Add(8*time.Second))
+}
+func (c *WorkConn) startBefore(m *msg.StartWorkConn, deadline time.Time) (net.Conn, error) {
+	if err := c.conn.SetWriteDeadline(deadline); err != nil {
+		return nil, err
+	}
 	if err := c.conn.WriteMsg(m); err != nil {
+		return nil, err
+	}
+	if err := c.conn.SetWriteDeadline(time.Time{}); err != nil {
 		return nil, err
 	}
 	return c.conn, nil
@@ -65,7 +75,7 @@ func (c *WorkConn) Close() error {
 	return c.conn.Close()
 }
 
-type GetWorkConnFn func() (*WorkConn, error)
+type GetWorkConnFn func(context.Context) (*WorkConn, error)
 
 type Proxy interface {
 	Context() context.Context
@@ -146,12 +156,27 @@ func (pxy *BaseProxy) Close() {
 // for quickly response, we immediately send the StartWorkConn message to frpc after take out one from pool
 func (pxy *BaseProxy) GetWorkConnFromPool(src, dst net.Addr) (workConn net.Conn, err error) {
 	xl := xlog.FromContextSafe(pxy.ctx)
-	// try all connections from the pool
+	budget := 8 * time.Second
+	if pxy.serverCfg != nil && pxy.serverCfg.UserConnTimeout > 0 {
+		budget = time.Duration(pxy.serverCfg.UserConnTimeout) * time.Second
+	}
+	deadline := time.Now().Add(budget)
+	ctx, cancel := context.WithDeadline(pxy.ctx, deadline)
+	defer cancel()
+	// One deadline covers the entire pool, including retries and StartWorkConn.
 	for i := 0; i < pxy.poolCount+1; i++ {
 		var pxyWorkConn *WorkConn
-		if pxyWorkConn, err = pxy.getWorkConnFn(); err != nil {
+		if err = ctx.Err(); err != nil {
+			return nil, err
+		}
+		if pxyWorkConn, err = pxy.getWorkConnFn(ctx); err != nil {
 			xl.Warnf("failed to get work connection: %v", err)
 			return
+		}
+		// Retire long-idle sockets before use. A failed start also consumes a retry.
+		if time.Since(pxyWorkConn.created) > 5*time.Minute && i < pxy.poolCount {
+			pxyWorkConn.Close()
+			continue
 		}
 		xl.Debugf("get a new work connection: [%s]", pxyWorkConn.conn.RemoteAddr().String())
 		xl.Spawn().AppendPrefix(pxy.GetName())
@@ -173,14 +198,14 @@ func (pxy *BaseProxy) GetWorkConnFromPool(src, dst net.Addr) (workConn net.Conn,
 			dstAddr, dstPortStr, _ = net.SplitHostPort(dst.String())
 			dstPort, _ = strconv.ParseUint(dstPortStr, 10, 16)
 		}
-		workConn, err = pxyWorkConn.Start(&msg.StartWorkConn{
+		workConn, err = pxyWorkConn.startBefore(&msg.StartWorkConn{
 			ProxyName: pxy.GetName(),
 			SrcAddr:   srcAddr,
 			SrcPort:   uint16(srcPort),
 			DstAddr:   dstAddr,
 			DstPort:   uint16(dstPort),
 			Error:     "",
-		})
+		}, deadline)
 		if err != nil {
 			xl.Warnf("failed to send message to work connection from pool: %v, times: %d", err, i)
 			pxyWorkConn.Close()

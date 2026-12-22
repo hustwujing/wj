@@ -600,7 +600,7 @@ func (ctl *Control) finishLocked() {
 // If no workConn available in the pool, send message to frpc to get one or more
 // and wait until it is available.
 // return an error if wait timeout
-func (ctl *Control) GetWorkConn() (workConn *proxy.WorkConn, err error) {
+func (ctl *Control) GetWorkConn(ctx context.Context) (workConn *proxy.WorkConn, err error) {
 	xl := ctl.xl
 	defer func() {
 		if err := recover(); err != nil {
@@ -620,10 +620,9 @@ func (ctl *Control) GetWorkConn() (workConn *proxy.WorkConn, err error) {
 		xl.Debugf("get work connection from pool")
 	default:
 		// no work connections available in the poll, send message to frpc to get more
-		timer := time.NewTimer(time.Duration(ctl.sessionCtx.ServerCfg.UserConnTimeout) * time.Second)
-		defer timer.Stop()
-		if err := ctl.msgDispatcher.Send(&msg.ReqWorkConn{}); err != nil {
-			return nil, fmt.Errorf("control is already closed")
+
+		if err := ctl.msgDispatcher.SendContext(ctx, &msg.ReqWorkConn{}); err != nil {
+			return nil, fmt.Errorf("request work connection: %w", err)
 		}
 
 		select {
@@ -636,7 +635,7 @@ func (ctl *Control) GetWorkConn() (workConn *proxy.WorkConn, err error) {
 
 		case <-ctl.msgDispatcher.Done():
 			return nil, pkgerr.ErrCtlClosed
-		case <-timer.C:
+		case <-ctx.Done():
 			err = fmt.Errorf("timeout trying to get work connection")
 			xl.Warnf("%v", err)
 			return
@@ -644,7 +643,7 @@ func (ctl *Control) GetWorkConn() (workConn *proxy.WorkConn, err error) {
 	}
 
 	// When we get a work connection from pool, replace it with a new one.
-	_ = ctl.msgDispatcher.Send(&msg.ReqWorkConn{})
+	_ = ctl.msgDispatcher.SendContext(ctx, &msg.ReqWorkConn{})
 	return
 }
 

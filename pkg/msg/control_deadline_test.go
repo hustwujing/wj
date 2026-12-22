@@ -36,3 +36,22 @@ func TestFullControlQueue(t *testing.T) {
 		t.Fatal("queue not bounded")
 	}
 }
+
+func TestWorkRequestTimeoutKeepsControlAlive(t *testing.T) {
+	a, b := net.Pipe()
+	defer b.Close()
+	d := NewControlDispatcher(NewConn(a, NewV1ReadWriter(a)), time.Second)
+	defer d.stop()
+	for i := 0; i < cap(d.sendCh); i++ {
+		d.sendCh <- &Ping{}
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Millisecond)
+	defer cancel()
+	if !errors.Is(d.SendContext(ctx, &ReqWorkConn{}), context.DeadlineExceeded) {
+		t.Fatal("missing timeout")
+	}
+	<-d.sendCh
+	if err := d.Send(&Ping{}); err != nil {
+		t.Fatal(err)
+	}
+}
