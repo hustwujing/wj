@@ -1,0 +1,10 @@
+[Unit]
+Description=FRP public and origin route checks
+[Service]
+Type=oneshot
+StateDirectory=frp-watch
+ExecStart=/usr/bin/python3 -I /usr/local/lib/frp-watch.py
+TimeoutStartSec=40
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
