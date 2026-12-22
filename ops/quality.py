@@ -21,7 +21,7 @@ def run():
     tmp.write_text(json.dumps(current))
     tmp.replace(state)
     ports = {}
-    for row in subprocess.check_output(['ss','-ntH','state','established'],text=True).splitlines():
+    for row in subprocess.check_output(['ss','-ntH','state','established'],universal_newlines=True).splitlines():
         fields = row.split()
         port = fields[2].rsplit(':',1)[-1]
         if port in ('443','7000','8090','8082','8443'):
@@ -29,7 +29,7 @@ def run():
             item['connections'] += 1
             item['send_queue'] += int(fields[1])
     tc = subprocess.check_output(['/root/frp-qos/usr/sbin/tc','-s','qdisc','show','dev','eth0'],
-                                 env={'LD_LIBRARY_PATH':'/root/frp-qos/usr/lib64'},text=True)
+                                 env={'LD_LIBRARY_PATH':'/root/frp-qos/usr/lib64'},universal_newlines=True)
     print(json.dumps(dict(delta={k:max(0,v-previous[k]) for k,v in current.items()},
                           ports=ports, shaped='tbf 71:' in tc,
                           drops_total=re.findall(r'dropped (\d+)',tc)[:1])))
