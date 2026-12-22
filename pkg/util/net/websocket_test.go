@@ -1,4 +1,4 @@
-// Copyright 2026 The frp Authors
+// Copyright 2026 The wj Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -129,7 +129,7 @@ func newWebsocketPipe(t *testing.T) (*WebsocketListener, *websocket.Conn, net.Co
 		}
 		wl.server.Handler.ServeHTTP(&websocketPipeHijacker{httptest.NewRecorder(), serverConn, rw}, req)
 	}()
-	cfg, err := websocket.NewConfig("ws://localhost"+FrpWebsocketPath, "http://localhost")
+	cfg, err := websocket.NewConfig("ws://localhost"+WjWebsocketPath, "http://localhost")
 	require.NoError(t, err)
 	peer, err := websocket.NewClient(cfg, clientConn)
 	require.NoError(t, err)

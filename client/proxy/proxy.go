@@ -28,15 +28,15 @@ import (
 	libnet "github.com/fatedier/golib/net"
 	"golang.org/x/time/rate"
 
-	"github.com/fatedier/frp/pkg/config/types"
-	v1 "github.com/fatedier/frp/pkg/config/v1"
-	"github.com/fatedier/frp/pkg/msg"
-	plugin "github.com/fatedier/frp/pkg/plugin/client"
-	"github.com/fatedier/frp/pkg/transport"
-	"github.com/fatedier/frp/pkg/util/limit"
-	netpkg "github.com/fatedier/frp/pkg/util/net"
-	"github.com/fatedier/frp/pkg/util/xlog"
-	"github.com/fatedier/frp/pkg/vnet"
+	"github.com/hustwujing/wj/pkg/config/types"
+	v1 "github.com/hustwujing/wj/pkg/config/v1"
+	"github.com/hustwujing/wj/pkg/msg"
+	plugin "github.com/hustwujing/wj/pkg/plugin/client"
+	"github.com/hustwujing/wj/pkg/transport"
+	"github.com/hustwujing/wj/pkg/util/limit"
+	netpkg "github.com/hustwujing/wj/pkg/util/net"
+	"github.com/hustwujing/wj/pkg/util/xlog"
+	"github.com/hustwujing/wj/pkg/vnet"
 )
 
 var proxyFactoryRegistry = map[reflect.Type]func(*BaseProxy, v1.ProxyConfigurer) Proxy{}

@@ -1,0 +1,17 @@
+[Unit]
+Description=WJ reverse proxy server (FRP compatible)
+Documentation=https://github.com/hustwujing/wj
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/wj
+ExecStart=/opt/wj/current/wjs -c /etc/wj/wjs.toml
+Restart=always
+RestartSec=3s
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

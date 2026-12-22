@@ -1,4 +1,4 @@
-// Copyright 2025 The frp Authors
+// Copyright 2025 The wj Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -24,14 +24,14 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/fatedier/frp/client/configmgmt"
-	"github.com/fatedier/frp/client/http/model"
-	"github.com/fatedier/frp/client/proxy"
-	httppkg "github.com/fatedier/frp/pkg/util/http"
-	"github.com/fatedier/frp/pkg/util/jsonx"
+	"github.com/hustwujing/wj/client/configmgmt"
+	"github.com/hustwujing/wj/client/http/model"
+	"github.com/hustwujing/wj/client/proxy"
+	httppkg "github.com/hustwujing/wj/pkg/util/http"
+	"github.com/hustwujing/wj/pkg/util/jsonx"
 )
 
-// Controller handles HTTP API requests for frpc.
+// Controller handles HTTP API requests for wjc.
 type Controller struct {
 	serverAddr string
 	manager    configmgmt.ConfigManager

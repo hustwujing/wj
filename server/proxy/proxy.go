@@ -28,16 +28,16 @@ import (
 	libio "github.com/fatedier/golib/io"
 	"golang.org/x/time/rate"
 
-	"github.com/fatedier/frp/pkg/config/types"
-	v1 "github.com/fatedier/frp/pkg/config/v1"
-	"github.com/fatedier/frp/pkg/msg"
-	plugin "github.com/fatedier/frp/pkg/plugin/server"
-	"github.com/fatedier/frp/pkg/proto/wire"
-	"github.com/fatedier/frp/pkg/util/limit"
-	netpkg "github.com/fatedier/frp/pkg/util/net"
-	"github.com/fatedier/frp/pkg/util/xlog"
-	"github.com/fatedier/frp/server/controller"
-	"github.com/fatedier/frp/server/metrics"
+	"github.com/hustwujing/wj/pkg/config/types"
+	v1 "github.com/hustwujing/wj/pkg/config/v1"
+	"github.com/hustwujing/wj/pkg/msg"
+	plugin "github.com/hustwujing/wj/pkg/plugin/server"
+	"github.com/hustwujing/wj/pkg/proto/wire"
+	"github.com/hustwujing/wj/pkg/util/limit"
+	netpkg "github.com/hustwujing/wj/pkg/util/net"
+	"github.com/hustwujing/wj/pkg/util/xlog"
+	"github.com/hustwujing/wj/server/controller"
+	"github.com/hustwujing/wj/server/metrics"
 )
 
 var proxyFactoryRegistry = map[reflect.Type]func(*BaseProxy) Proxy{}
@@ -153,7 +153,7 @@ func (pxy *BaseProxy) Close() {
 }
 
 // GetWorkConnFromPool try to get a new work connections from pool
-// for quickly response, we immediately send the StartWorkConn message to frpc after take out one from pool
+// for quickly response, we immediately send the StartWorkConn message to wjc after take out one from pool
 func (pxy *BaseProxy) GetWorkConnFromPool(src, dst net.Addr) (workConn net.Conn, err error) {
 	xl := xlog.FromContextSafe(pxy.ctx)
 	budget := 8 * time.Second

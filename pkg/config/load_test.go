@@ -1,4 +1,4 @@
-// Copyright 2023 The frp Authors
+// Copyright 2023 The wj Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -24,7 +24,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	v1 "github.com/fatedier/frp/pkg/config/v1"
+	v1 "github.com/hustwujing/wj/pkg/config/v1"
 )
 
 const tomlServerContent = `
@@ -556,7 +556,7 @@ bindPort = 9001
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			require := require.New(t)
-			path := filepath.Join(t.TempDir(), "frpc.toml")
+			path := filepath.Join(t.TempDir(), "wjc.toml")
 			require.NoError(os.WriteFile(path, []byte(tc.content), 0o600))
 
 			_, err := LoadClientConfigResult(path, false)
@@ -573,7 +573,7 @@ bindPort = 9001
 func TestYAMLEdgeCases(t *testing.T) {
 	require := require.New(t)
 
-	// Test array at root (should fail for frp config)
+	// Test array at root (should fail for wj config)
 	arrayYAML := []byte(`
 - item1
 - item2
@@ -582,7 +582,7 @@ func TestYAMLEdgeCases(t *testing.T) {
 	err := LoadConfigure(arrayYAML, &clientCfg, true)
 	require.Error(err) // Should fail because ClientConfig expects an object
 
-	// Test scalar at root (should fail for frp config)
+	// Test scalar at root (should fail for wj config)
 	scalarYAML := []byte(`"just a string"`)
 	err = LoadConfigure(scalarYAML, &clientCfg, true)
 	require.Error(err) // Should fail because ClientConfig expects an object

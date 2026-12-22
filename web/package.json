@@ -1,7 +1,7 @@
 {
-  "name": "frp-web",
+  "name": "wj-web",
   "private": true,
-  "workspaces": ["shared", "frpc", "frps"],
+  "workspaces": ["shared", "wjc", "wjs"],
   "scripts": {
     "test:unit": "vitest run",
     "test:unit:watch": "vitest"

@@ -12,9 +12,9 @@ import (
 	"github.com/coreos/go-oidc/v3/oidc"
 	"github.com/stretchr/testify/require"
 
-	"github.com/fatedier/frp/pkg/auth"
-	v1 "github.com/fatedier/frp/pkg/config/v1"
-	"github.com/fatedier/frp/pkg/msg"
+	"github.com/hustwujing/wj/pkg/auth"
+	v1 "github.com/hustwujing/wj/pkg/config/v1"
+	"github.com/hustwujing/wj/pkg/msg"
 )
 
 type mockTokenVerifier struct{}

@@ -1,4 +1,4 @@
-// Copyright 2026 The frp Authors
+// Copyright 2026 The wj Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -21,7 +21,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	v1 "github.com/fatedier/frp/pkg/config/v1"
+	v1 "github.com/hustwujing/wj/pkg/config/v1"
 )
 
 func TestClientTLSCATrustSources(t *testing.T) {
@@ -105,15 +105,15 @@ func TestSystemCAUnsupportedLocations(t *testing.T) {
 		fieldPath  string
 	}{
 		{
-			name: "frps transport", server: true,
+			name: "wjs transport", server: true,
 			configJSON: `{"transport":{"tls":{"useSystemCa":%t}}}`, fieldPath: "transport.tls.useSystemCa",
 		},
 		{
-			name: "frpc webServer", configJSON: `{"webServer":{"tls":{"certFile":"server.pem","keyFile":"server.key","useSystemCa":%t}}}`,
+			name: "wjc webServer", configJSON: `{"webServer":{"tls":{"certFile":"server.pem","keyFile":"server.key","useSystemCa":%t}}}`,
 			fieldPath: "webServer.tls.useSystemCa",
 		},
 		{
-			name: "frps webServer", server: true,
+			name: "wjs webServer", server: true,
 			configJSON: `{"webServer":{"tls":{"certFile":"server.pem","keyFile":"server.key","useSystemCa":%t}}}`,
 			fieldPath:  "webServer.tls.useSystemCa",
 		},
@@ -136,7 +136,7 @@ func TestSystemCAUnsupportedLocations(t *testing.T) {
 				}
 				require.NoError(t, warnings)
 				if enabled {
-					require.EqualError(t, err, test.fieldPath+" is only supported in frpc transport.tls")
+					require.EqualError(t, err, test.fieldPath+" is only supported in wjc transport.tls")
 				} else {
 					require.NoError(t, err)
 				}

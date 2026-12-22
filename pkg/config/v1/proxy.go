@@ -1,4 +1,4 @@
-// Copyright 2023 The frp Authors
+// Copyright 2023 The wj Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -19,10 +19,10 @@ import (
 	"reflect"
 	"slices"
 
-	"github.com/fatedier/frp/pkg/config/types"
-	"github.com/fatedier/frp/pkg/msg"
-	"github.com/fatedier/frp/pkg/util/jsonx"
-	"github.com/fatedier/frp/pkg/util/util"
+	"github.com/hustwujing/wj/pkg/config/types"
+	"github.com/hustwujing/wj/pkg/msg"
+	"github.com/hustwujing/wj/pkg/util/jsonx"
+	"github.com/hustwujing/wj/pkg/util/util"
 )
 
 type ProxyTransport struct {
@@ -218,10 +218,10 @@ type ProxyConfigurer interface {
 	GetBaseConfig() *ProxyBaseConfig
 	Clone() ProxyConfigurer
 	// MarshalToMsg marshals this config into a msg.NewProxy message. This
-	// function will be called on the frpc side.
+	// function will be called on the wjc side.
 	MarshalToMsg(*msg.NewProxy)
 	// UnmarshalFromMsg unmarshal a msg.NewProxy message into this config.
-	// This function will be called on the frps side.
+	// This function will be called on the wjs side.
 	UnmarshalFromMsg(*msg.NewProxy)
 }
 

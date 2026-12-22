@@ -1,4 +1,4 @@
-// Copyright 2023 The frp Authors
+// Copyright 2023 The wj Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -20,7 +20,7 @@ import (
 
 	"github.com/samber/lo"
 
-	v1 "github.com/fatedier/frp/pkg/config/v1"
+	v1 "github.com/hustwujing/wj/pkg/config/v1"
 )
 
 func (v *ConfigValidator) ValidateServerConfig(c *v1.ServerConfig) (Warning, error) {
@@ -48,7 +48,7 @@ func (v *ConfigValidator) ValidateServerConfig(c *v1.ServerConfig) (Warning, err
 		errs = AppendError(errs, err)
 	}
 	if c.Transport.TLS.UseSystemCa {
-		errs = AppendError(errs, fmt.Errorf("transport.tls.useSystemCa is only supported in frpc transport.tls"))
+		errs = AppendError(errs, fmt.Errorf("transport.tls.useSystemCa is only supported in wjc transport.tls"))
 	}
 
 	errs = AppendError(errs, ValidatePort(c.BindPort, "bindPort"))

@@ -6,13 +6,13 @@ import (
 	"os"
 	"time"
 
-	"github.com/fatedier/frp/client/configmgmt"
-	"github.com/fatedier/frp/client/proxy"
-	"github.com/fatedier/frp/pkg/config"
-	"github.com/fatedier/frp/pkg/config/source"
-	v1 "github.com/fatedier/frp/pkg/config/v1"
-	"github.com/fatedier/frp/pkg/config/v1/validation"
-	"github.com/fatedier/frp/pkg/util/log"
+	"github.com/hustwujing/wj/client/configmgmt"
+	"github.com/hustwujing/wj/client/proxy"
+	"github.com/hustwujing/wj/pkg/config"
+	"github.com/hustwujing/wj/pkg/config/source"
+	v1 "github.com/hustwujing/wj/pkg/config/v1"
+	"github.com/hustwujing/wj/pkg/config/v1/validation"
+	"github.com/hustwujing/wj/pkg/util/log"
 )
 
 type serviceConfigManager struct {
@@ -25,7 +25,7 @@ func newServiceConfigManager(svr *Service) configmgmt.ConfigManager {
 
 func (m *serviceConfigManager) ReloadFromFile(strict bool) error {
 	if m.svr.configFilePath == "" {
-		return fmt.Errorf("%w: frpc has no config file path", configmgmt.ErrInvalidArgument)
+		return fmt.Errorf("%w: wjc has no config file path", configmgmt.ErrInvalidArgument)
 	}
 
 	result, err := config.LoadClientConfigResult(m.svr.configFilePath, strict)
@@ -74,7 +74,7 @@ func (m *serviceConfigManager) ReloadFromFile(strict bool) error {
 
 func (m *serviceConfigManager) ReadConfigFile() (string, error) {
 	if m.svr.configFilePath == "" {
-		return "", fmt.Errorf("%w: frpc has no config file path", configmgmt.ErrInvalidArgument)
+		return "", fmt.Errorf("%w: wjc has no config file path", configmgmt.ErrInvalidArgument)
 	}
 
 	content, err := os.ReadFile(m.svr.configFilePath)

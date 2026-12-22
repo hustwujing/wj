@@ -1,4 +1,4 @@
-// Copyright 2026 The frp Authors
+// Copyright 2026 The wj Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -14,9 +14,9 @@
 
 // Package text writes Prometheus metrics in the text exposition format.
 //
-// frp uses it for frpc, which only exposes Go runtime metrics. Implementing
+// wj uses it for wjc, which only exposes Go runtime metrics. Implementing
 // that subset here keeps client_golang and its protobuf dependency out of the
-// frpc binary; frps keeps using client_golang, which also gives it the
+// wjc binary; wjs keeps using client_golang, which also gives it the
 // business metrics and the HTTP handler instrumentation.
 package text
 

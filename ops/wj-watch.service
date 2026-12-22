@@ -1,0 +1,10 @@
+[Unit]
+Description=WJ public and origin route checks
+[Service]
+Type=oneshot
+StateDirectory=wj-watch
+ExecStart=/usr/bin/python3 -I /usr/local/lib/wj-watch.py
+TimeoutStartSec=40
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes

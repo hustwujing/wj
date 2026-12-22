@@ -8,8 +8,8 @@ if [ $? -ne 0 ]; then
     exit 1
 fi
 
-frp_version=`./bin/frps --version`
-echo "build version: $frp_version"
+wj_version=`./bin/wjs --version`
+echo "build version: $wj_version"
 
 # cross_compiles
 make -f ./Makefile.cross-compiles
@@ -30,43 +30,43 @@ for os in $os_all; do
             if [ "x${extra}" != x"_" ]; then
                 suffix="${os}_${arch}_${extra}"
             fi
-            frp_dir_name="frp_${frp_version}_${suffix}"
-            frp_path="./packages/frp_${frp_version}_${suffix}"
+            wj_dir_name="wj_${wj_version}_${suffix}"
+            wj_path="./packages/wj_${wj_version}_${suffix}"
 
             if [ "x${os}" = x"windows" ]; then
-                if [ ! -f "./frpc_${os}_${arch}.exe" ]; then
+                if [ ! -f "./wjc_${os}_${arch}.exe" ]; then
                     continue
                 fi
-                if [ ! -f "./frps_${os}_${arch}.exe" ]; then
+                if [ ! -f "./wjs_${os}_${arch}.exe" ]; then
                     continue
                 fi
-                mkdir ${frp_path}
-                mv ./frpc_${os}_${arch}.exe ${frp_path}/frpc.exe
-                mv ./frps_${os}_${arch}.exe ${frp_path}/frps.exe
+                mkdir ${wj_path}
+                mv ./wjc_${os}_${arch}.exe ${wj_path}/wjc.exe
+                mv ./wjs_${os}_${arch}.exe ${wj_path}/wjs.exe
             else
-                if [ ! -f "./frpc_${suffix}" ]; then
+                if [ ! -f "./wjc_${suffix}" ]; then
                     continue
                 fi
-                if [ ! -f "./frps_${suffix}" ]; then
+                if [ ! -f "./wjs_${suffix}" ]; then
                     continue
                 fi
-                mkdir ${frp_path}
-                mv ./frpc_${suffix} ${frp_path}/frpc
-                mv ./frps_${suffix} ${frp_path}/frps
+                mkdir ${wj_path}
+                mv ./wjc_${suffix} ${wj_path}/wjc
+                mv ./wjs_${suffix} ${wj_path}/wjs
             fi  
-            cp ../LICENSE ${frp_path}
-            cp -f ../conf/frpc.toml ${frp_path}
-            cp -f ../conf/frps.toml ${frp_path}
+            cp ../LICENSE ../NOTICE ${wj_path}
+            cp -f ../conf/wjc.toml ${wj_path}
+            cp -f ../conf/wjs.toml ${wj_path}
 
             # packages
             cd ./packages
             if [ "x${os}" = x"windows" ]; then
-                zip -rq ${frp_dir_name}.zip ${frp_dir_name}
+                zip -rq ${wj_dir_name}.zip ${wj_dir_name}
             else
-                tar -zcf ${frp_dir_name}.tar.gz ${frp_dir_name}
+                tar -zcf ${wj_dir_name}.tar.gz ${wj_dir_name}
             fi  
             cd ..
-            rm -rf ${frp_path}
+            rm -rf ${wj_path}
         done
     done
 done

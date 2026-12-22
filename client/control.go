@@ -20,30 +20,30 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/fatedier/frp/client/proxy"
-	"github.com/fatedier/frp/client/visitor"
-	"github.com/fatedier/frp/pkg/auth"
-	v1 "github.com/fatedier/frp/pkg/config/v1"
-	"github.com/fatedier/frp/pkg/msg"
-	"github.com/fatedier/frp/pkg/naming"
-	"github.com/fatedier/frp/pkg/transport"
-	"github.com/fatedier/frp/pkg/util/wait"
-	"github.com/fatedier/frp/pkg/util/xlog"
-	"github.com/fatedier/frp/pkg/vnet"
+	"github.com/hustwujing/wj/client/proxy"
+	"github.com/hustwujing/wj/client/visitor"
+	"github.com/hustwujing/wj/pkg/auth"
+	v1 "github.com/hustwujing/wj/pkg/config/v1"
+	"github.com/hustwujing/wj/pkg/msg"
+	"github.com/hustwujing/wj/pkg/naming"
+	"github.com/hustwujing/wj/pkg/transport"
+	"github.com/hustwujing/wj/pkg/util/wait"
+	"github.com/hustwujing/wj/pkg/util/xlog"
+	"github.com/hustwujing/wj/pkg/vnet"
 )
 
 type SessionContext struct {
 	// The client common configuration.
 	Common *v1.ClientCommonConfig
 
-	// Unique ID obtained from frps.
+	// Unique ID obtained from wjs.
 	// It should be attached to the login message when reconnecting.
 	RunID string
 	// Underlying control connection. Once conn is closed, the msgDispatcher and the entire Control will exit.
 	Conn *msg.Conn
 	// Auth runtime used for login, heartbeats, and encryption.
 	Auth *auth.ClientAuth
-	// Connector is used to create message connections to frps.
+	// Connector is used to create message connections to wjs.
 	Connector MessageConnector
 	// Virtual net controller
 	VnetController *vnet.Controller
@@ -246,7 +246,7 @@ func (ctl *Control) Done() <-chan struct{} {
 	return ctl.doneCh
 }
 
-// connectServer return a new connection to frps
+// connectServer return a new connection to wjs
 func (ctl *Control) connectServer() (*msg.Conn, error) {
 	return ctl.sessionCtx.Connector.Connect()
 }

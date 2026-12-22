@@ -1,4 +1,4 @@
-// Copyright 2017 frp team
+// Copyright 2017 wj team
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-//go:build !frps
+//go:build !wjs
 
 package client
 
@@ -29,9 +29,9 @@ import (
 	libio "github.com/fatedier/golib/io"
 	libnet "github.com/fatedier/golib/net"
 
-	v1 "github.com/fatedier/frp/pkg/config/v1"
-	netpkg "github.com/fatedier/frp/pkg/util/net"
-	"github.com/fatedier/frp/pkg/util/util"
+	v1 "github.com/hustwujing/wj/pkg/config/v1"
+	netpkg "github.com/hustwujing/wj/pkg/util/net"
+	"github.com/hustwujing/wj/pkg/util/util"
 )
 
 func init() {

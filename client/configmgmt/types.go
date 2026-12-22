@@ -4,8 +4,8 @@ import (
 	"errors"
 	"time"
 
-	"github.com/fatedier/frp/client/proxy"
-	v1 "github.com/fatedier/frp/pkg/config/v1"
+	"github.com/hustwujing/wj/client/proxy"
+	v1 "github.com/hustwujing/wj/pkg/config/v1"
 )
 
 var (

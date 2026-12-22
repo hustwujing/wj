@@ -1,5 +1,5 @@
 name: Feature Request
-description: Suggest an idea to improve frp
+description: Suggest an idea to improve wj
 title: "[Feature Request] "
 
 body:
@@ -11,7 +11,7 @@ body:
   id: feature-request
   attributes:
     label: Describe the feature request
-    description: Tell us what's you want and why it should be added in frp.
+    description: Tell us what's you want and why it should be added in wj.
   validations:
     required: true
 - type: textarea

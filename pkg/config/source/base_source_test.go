@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	v1 "github.com/fatedier/frp/pkg/config/v1"
+	v1 "github.com/hustwujing/wj/pkg/config/v1"
 )
 
 func TestBaseSourceLoadReturnsClonedConfigurers(t *testing.T) {

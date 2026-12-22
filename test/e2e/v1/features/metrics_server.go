@@ -10,10 +10,10 @@ import (
 	"github.com/onsi/ginkgo/v2"
 	"github.com/onsi/gomega"
 
-	"github.com/fatedier/frp/server/http/model"
-	"github.com/fatedier/frp/test/e2e/framework"
-	"github.com/fatedier/frp/test/e2e/framework/consts"
-	"github.com/fatedier/frp/test/e2e/pkg/request"
+	"github.com/hustwujing/wj/server/http/model"
+	"github.com/hustwujing/wj/test/e2e/framework"
+	"github.com/hustwujing/wj/test/e2e/framework/consts"
+	"github.com/hustwujing/wj/test/e2e/pkg/request"
 )
 
 func metricsServerConfig(port int, pprof bool) string {
@@ -43,11 +43,11 @@ var _ = ginkgo.Describe("[Feature: Metrics Server]", func() {
 		gomega.Eventually(func() bool {
 			resp, err := metricsRequest(port, "/metrics", true).Do()
 			return err == nil && resp.Code == http.StatusOK &&
-				strings.Contains(string(resp.Content), "\nfrp_server_client_counts 1\n")
+				strings.Contains(string(resp.Content), "\nwj_server_client_counts 1\n")
 		}, 5*time.Second, 50*time.Millisecond).Should(gomega.BeTrue())
 	}
 
-	// frpc serves Go runtime metrics only; no process, business or handler
+	// wjc serves Go runtime metrics only; no process, business or handler
 	// instrumentation metrics may appear there, on any platform.
 	expectRuntimeMetrics := func(port int) {
 		framework.NewRequestExpect(f).Request(metricsRequest(port, "/metrics", false)).
@@ -57,7 +57,7 @@ var _ = ginkgo.Describe("[Feature: Metrics Server]", func() {
 			return resp.Code == http.StatusOK &&
 				strings.Contains(body, "go_goroutines") &&
 				!strings.Contains(body, "process_") &&
-				!strings.Contains(body, "frp_") &&
+				!strings.Contains(body, "wj_") &&
 				!strings.Contains(body, "promhttp_")
 		})
 	}

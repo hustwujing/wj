@@ -35,30 +35,30 @@ import (
 	quic "github.com/quic-go/quic-go"
 	"github.com/samber/lo"
 
-	"github.com/fatedier/frp/pkg/auth"
-	v1 "github.com/fatedier/frp/pkg/config/v1"
-	"github.com/fatedier/frp/pkg/config/v1/validation"
-	modelmetrics "github.com/fatedier/frp/pkg/metrics"
-	"github.com/fatedier/frp/pkg/msg"
-	"github.com/fatedier/frp/pkg/nathole"
-	plugin "github.com/fatedier/frp/pkg/plugin/server"
-	"github.com/fatedier/frp/pkg/proto/wire"
-	"github.com/fatedier/frp/pkg/ssh"
-	"github.com/fatedier/frp/pkg/transport"
-	httppkg "github.com/fatedier/frp/pkg/util/http"
-	"github.com/fatedier/frp/pkg/util/log"
-	netpkg "github.com/fatedier/frp/pkg/util/net"
-	"github.com/fatedier/frp/pkg/util/tcpmux"
-	"github.com/fatedier/frp/pkg/util/util"
-	"github.com/fatedier/frp/pkg/util/version"
-	"github.com/fatedier/frp/pkg/util/vhost"
-	"github.com/fatedier/frp/pkg/util/xlog"
-	"github.com/fatedier/frp/server/controller"
-	"github.com/fatedier/frp/server/group"
-	"github.com/fatedier/frp/server/ports"
-	"github.com/fatedier/frp/server/proxy"
-	"github.com/fatedier/frp/server/registry"
-	"github.com/fatedier/frp/server/visitor"
+	"github.com/hustwujing/wj/pkg/auth"
+	v1 "github.com/hustwujing/wj/pkg/config/v1"
+	"github.com/hustwujing/wj/pkg/config/v1/validation"
+	modelmetrics "github.com/hustwujing/wj/pkg/metrics"
+	"github.com/hustwujing/wj/pkg/msg"
+	"github.com/hustwujing/wj/pkg/nathole"
+	plugin "github.com/hustwujing/wj/pkg/plugin/server"
+	"github.com/hustwujing/wj/pkg/proto/wire"
+	"github.com/hustwujing/wj/pkg/ssh"
+	"github.com/hustwujing/wj/pkg/transport"
+	httppkg "github.com/hustwujing/wj/pkg/util/http"
+	"github.com/hustwujing/wj/pkg/util/log"
+	netpkg "github.com/hustwujing/wj/pkg/util/net"
+	"github.com/hustwujing/wj/pkg/util/tcpmux"
+	"github.com/hustwujing/wj/pkg/util/util"
+	"github.com/hustwujing/wj/pkg/util/version"
+	"github.com/hustwujing/wj/pkg/util/vhost"
+	"github.com/hustwujing/wj/pkg/util/xlog"
+	"github.com/hustwujing/wj/server/controller"
+	"github.com/hustwujing/wj/server/group"
+	"github.com/hustwujing/wj/server/ports"
+	"github.com/hustwujing/wj/server/proxy"
+	"github.com/hustwujing/wj/server/registry"
+	"github.com/hustwujing/wj/server/visitor"
 )
 
 const (
@@ -96,7 +96,7 @@ type Service struct {
 	// Accept connections using websocket
 	websocketListener net.Listener
 
-	// Accept frp tls connections
+	// Accept wj tls connections
 	tlsListener net.Listener
 
 	// Accept pipe connections from ssh tunnel gateway
@@ -236,7 +236,7 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 	ln = svr.muxer.DefaultListener()
 
 	svr.listener = ln
-	log.Infof("frps tcp listen on %s", address)
+	log.Infof("wjs tcp listen on %s", address)
 
 	// Listen for accepting connections from client using kcp protocol.
 	if cfg.KCPBindPort > 0 {
@@ -245,7 +245,7 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 		if err != nil {
 			return nil, fmt.Errorf("listen on kcp udp address %s error: %v", address, err)
 		}
-		log.Infof("frps kcp listen on udp %s", address)
+		log.Infof("wjs kcp listen on udp %s", address)
 	}
 
 	if cfg.QUICBindPort > 0 {
@@ -260,7 +260,7 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 		if err != nil {
 			return nil, fmt.Errorf("listen on quic udp address %s error: %v", address, err)
 		}
-		log.Infof("frps quic listen on %s", address)
+		log.Infof("wjs quic listen on %s", address)
 	}
 
 	if cfg.SSHTunnelGateway.BindPort > 0 {
@@ -269,11 +269,11 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 			return nil, fmt.Errorf("create ssh gateway error: %v", err)
 		}
 		svr.sshTunnelGateway = sshGateway
-		log.Infof("frps sshTunnelGateway listen on port %d", cfg.SSHTunnelGateway.BindPort)
+		log.Infof("wjs sshTunnelGateway listen on port %d", cfg.SSHTunnelGateway.BindPort)
 	}
 
 	// Listen for accepting connections from client using websocket protocol.
-	websocketPrefix := []byte("GET " + netpkg.FrpWebsocketPath)
+	websocketPrefix := []byte("GET " + netpkg.WjWebsocketPath)
 	websocketLn := svr.muxer.Listen(0, uint32(len(websocketPrefix)), func(data []byte) bool {
 		return bytes.Equal(data, websocketPrefix)
 	})
@@ -336,10 +336,10 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 		svr.rc.HTTPSGroupCtl = group.NewHTTPSGroupController(svr.rc.VhostHTTPSMuxer)
 	}
 
-	// frp tls listener
+	// wj tls listener
 	svr.tlsListener = svr.muxer.Listen(2, 1, func(data []byte) bool {
 		// tls first byte can be 0x16 only when vhost https port is not same with bind port
-		return int(data[0]) == netpkg.FRPTLSHeadByte || int(data[0]) == 0x16
+		return int(data[0]) == netpkg.WJTLSHeadByte || int(data[0]) == 0x16
 	})
 
 	// Create nat hole controller.
@@ -526,7 +526,7 @@ func (svr *Service) handleConnection(ctx context.Context, conn net.Conn, interna
 
 	acceptedConn, err := svr.acceptConnection(ctx, conn)
 	if err != nil {
-		log.Tracef("failed to accept frp connection: %v", err)
+		log.Tracef("failed to accept wj connection: %v", err)
 		conn.Close()
 		return
 	}
@@ -792,17 +792,17 @@ func (svr *Service) HandleListener(l net.Listener, internal bool) {
 		}
 
 		// Start a new goroutine to handle connection.
-		go func(ctx context.Context, frpConn net.Conn) {
+		go func(ctx context.Context, wjConn net.Conn) {
 			if lo.FromPtr(svr.cfg.Transport.TCPMux) && !internal {
 				fmuxCfg := fmux.DefaultConfig()
 				fmuxCfg.KeepAliveInterval = time.Duration(svr.cfg.Transport.TCPMuxKeepaliveInterval) * time.Second
 				// Use trace level for yamux logs
 				fmuxCfg.LogOutput = xlog.NewTraceWriter(xlog.FromContextSafe(ctx))
 				fmuxCfg.MaxStreamWindowSize = 6 * 1024 * 1024
-				session, err := fmux.Server(frpConn, fmuxCfg)
+				session, err := fmux.Server(wjConn, fmuxCfg)
 				if err != nil {
 					log.Warnf("failed to create mux connection: %v", err)
-					frpConn.Close()
+					wjConn.Close()
 					return
 				}
 
@@ -816,7 +816,7 @@ func (svr *Service) HandleListener(l net.Listener, internal bool) {
 					go svr.handleConnection(ctx, stream, internal, session)
 				}
 			} else {
-				svr.handleConnection(ctx, frpConn, internal, nil)
+				svr.handleConnection(ctx, wjConn, internal, nil)
 			}
 		}(ctx, c)
 	}
@@ -831,15 +831,15 @@ func (svr *Service) HandleQUICListener(l *quic.Listener) {
 			return
 		}
 		// Start a new goroutine to handle connection.
-		go func(ctx context.Context, frpConn *quic.Conn) {
+		go func(ctx context.Context, wjConn *quic.Conn) {
 			for {
-				stream, err := frpConn.AcceptStream(context.Background())
+				stream, err := wjConn.AcceptStream(context.Background())
 				if err != nil {
 					log.Debugf("accept new quic mux stream error: %v", err)
-					_ = frpConn.CloseWithError(0, "")
+					_ = wjConn.CloseWithError(0, "")
 					return
 				}
-				go svr.handleConnection(ctx, netpkg.QuicStreamToNetConn(stream, frpConn), false, nil)
+				go svr.handleConnection(ctx, netpkg.QuicStreamToNetConn(stream, wjConn), false, nil)
 			}
 		}(context.Background(), c)
 	}

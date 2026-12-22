@@ -8,8 +8,8 @@ import (
 	"github.com/onsi/ginkgo/v2"
 	"github.com/tidwall/gjson"
 
-	"github.com/fatedier/frp/test/e2e/framework"
-	"github.com/fatedier/frp/test/e2e/framework/consts"
+	"github.com/hustwujing/wj/test/e2e/framework"
+	"github.com/hustwujing/wj/test/e2e/framework/consts"
 )
 
 var _ = ginkgo.Describe("[Feature: Annotations]", func() {
@@ -31,15 +31,15 @@ var _ = ginkgo.Describe("[Feature: Annotations]", func() {
 		localPort = {{ .%s }}
 		remotePort = %d
 		[proxies.annotations]
-		"frp.e2e.test/foo" = "value1"
-		"frp.e2e.test/bar" = "value2"
+		"wj.e2e.test/foo" = "value1"
+		"wj.e2e.test/bar" = "value2"
 		`, framework.TCPEchoServerPort, p1Port)
 
 		f.RunProcesses(serverConf, []string{clientConf})
 
 		framework.NewRequestExpect(f).Port(p1Port).Ensure()
 
-		// check annotations in frps
+		// check annotations in wjs
 		resp, err := http.Get(fmt.Sprintf("http://127.0.0.1:%d/api/proxy/tcp/%s", webPort, "p1"))
 		framework.ExpectNoError(err)
 		framework.ExpectEqual(resp.StatusCode, 200)
@@ -48,7 +48,7 @@ var _ = ginkgo.Describe("[Feature: Annotations]", func() {
 		framework.ExpectNoError(err)
 
 		annotations := gjson.Get(string(content), "conf.annotations").Map()
-		framework.ExpectEqual("value1", annotations["frp.e2e.test/foo"].String())
-		framework.ExpectEqual("value2", annotations["frp.e2e.test/bar"].String())
+		framework.ExpectEqual("value1", annotations["wj.e2e.test/foo"].String())
+		framework.ExpectEqual("value2", annotations["wj.e2e.test/bar"].String())
 	})
 })

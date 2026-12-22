@@ -1,4 +1,4 @@
-// Copyright 2023 The frp Authors
+// Copyright 2023 The wj Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -20,7 +20,7 @@ import (
 
 	"gopkg.in/ini.v1"
 
-	"github.com/fatedier/frp/pkg/config/types"
+	"github.com/hustwujing/wj/pkg/config/types"
 )
 
 type ProxyType string
@@ -54,7 +54,7 @@ type ProxyConf interface {
 	// GetBaseConfig returns the BaseProxyConf for this config.
 	GetBaseConfig() *BaseProxyConf
 	// UnmarshalFromIni unmarshals a ini.Section into this config. This function
-	// will be called on the frpc side.
+	// will be called on the wjc side.
 	UnmarshalFromIni(string, string, *ini.Section) error
 }
 

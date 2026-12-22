@@ -1,4 +1,4 @@
-// Copyright 2026 The frp Authors
+// Copyright 2026 The wj Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -25,10 +25,10 @@ import (
 
 	"github.com/onsi/ginkgo/v2"
 
-	"github.com/fatedier/frp/test/e2e/framework"
-	"github.com/fatedier/frp/test/e2e/framework/consts"
-	"github.com/fatedier/frp/test/e2e/pkg/relay"
-	"github.com/fatedier/frp/test/e2e/pkg/request"
+	"github.com/hustwujing/wj/test/e2e/framework"
+	"github.com/hustwujing/wj/test/e2e/framework/consts"
+	"github.com/hustwujing/wj/test/e2e/pkg/relay"
+	"github.com/hustwujing/wj/test/e2e/pkg/request"
 )
 
 var _ = ginkgo.Describe("[Feature: ControlReplacement]", func() {
@@ -64,8 +64,8 @@ webServer.port = %d
 webServer.pprofEnable = true
 enablePrometheus = true
 `, serverPort, tcpMux, heartbeatTimeout, dashboardPort)
-	serverConfigPath := f.WriteTempFile("issue-5391-frps.toml", serverConfig)
-	serverProcess, _, err := f.StartFrps("-c", serverConfigPath)
+	serverConfigPath := f.WriteTempFile("issue-5391-wjs.toml", serverConfig)
+	serverProcess, _, err := f.StartWjs("-c", serverConfigPath)
 	framework.ExpectNoError(err)
 	framework.ExpectNoError(framework.WaitForTCPReady(fmt.Sprintf("127.0.0.1:%d", serverPort), 5*time.Second))
 
@@ -98,8 +98,8 @@ localPort = %d
 remotePort = %d
 `, halfOpenRelay.BindPort(), wireProtocol, tcpMux, heartbeatInterval, clientHeartbeatTimeout,
 		f.PortByName(framework.TCPEchoServerPort), remotePort)
-	clientConfigPath := f.WriteTempFile("issue-5391-frpc.toml", clientConfig)
-	clientProcess, _, err := f.StartFrpc("-c", clientConfigPath)
+	clientConfigPath := f.WriteTempFile("issue-5391-wjc.toml", clientConfig)
+	clientProcess, _, err := f.StartWjc("-c", clientConfigPath)
 	framework.ExpectNoError(err)
 	framework.ExpectNoError(halfOpenRelay.WaitForConnections(1, 5*time.Second))
 	framework.ExpectNoError(clientProcess.WaitForOutput("login to server success", 1, 10*time.Second))
@@ -128,7 +128,7 @@ remotePort = %d
 	select {
 	case <-clientProcess.Done():
 	case <-time.After(5 * time.Second):
-		framework.Failf("frpc did not exit")
+		framework.Failf("wjc did not exit")
 	}
 	framework.ExpectNoError(waitForReplacementShutdown(dashboardPort, 10*time.Second))
 	framework.ExpectNoError(halfOpenRelay.Close())
@@ -138,7 +138,7 @@ remotePort = %d
 	select {
 	case <-serverProcess.Done():
 	case <-time.After(5 * time.Second):
-		framework.Failf("frps did not exit")
+		framework.Failf("wjs did not exit")
 	}
 }
 
@@ -148,10 +148,10 @@ func waitForReplacementState(dashboardPort, remotePort int, timeout time.Duratio
 		if err != nil {
 			return err
 		}
-		if err := expectMetricValue(metricsBody, "frp_server_client_counts", "", 1); err != nil {
+		if err := expectMetricValue(metricsBody, "wj_server_client_counts", "", 1); err != nil {
 			return err
 		}
-		if err := expectMetricValue(metricsBody, "frp_server_proxy_counts", `type="tcp"`, 1); err != nil {
+		if err := expectMetricValue(metricsBody, "wj_server_proxy_counts", `type="tcp"`, 1); err != nil {
 			return err
 		}
 		clients, err := getOnlineLifecycleClients(dashboardPort)
@@ -190,10 +190,10 @@ func waitForReplacementShutdown(dashboardPort int, timeout time.Duration) error 
 		if err != nil {
 			return err
 		}
-		if err := expectMetricValue(metricsBody, "frp_server_client_counts", "", 0); err != nil {
+		if err := expectMetricValue(metricsBody, "wj_server_client_counts", "", 0); err != nil {
 			return err
 		}
-		if err := expectMetricValue(metricsBody, "frp_server_proxy_counts", `type="tcp"`, 0); err != nil {
+		if err := expectMetricValue(metricsBody, "wj_server_proxy_counts", `type="tcp"`, 0); err != nil {
 			return err
 		}
 		clients, err := getOnlineLifecycleClients(dashboardPort)

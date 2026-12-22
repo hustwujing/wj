@@ -12,11 +12,11 @@ import (
 
 	"github.com/gorilla/mux"
 
-	"github.com/fatedier/frp/client/configmgmt"
-	"github.com/fatedier/frp/client/http/model"
-	"github.com/fatedier/frp/client/proxy"
-	v1 "github.com/fatedier/frp/pkg/config/v1"
-	httppkg "github.com/fatedier/frp/pkg/util/http"
+	"github.com/hustwujing/wj/client/configmgmt"
+	"github.com/hustwujing/wj/client/http/model"
+	"github.com/hustwujing/wj/client/proxy"
+	v1 "github.com/hustwujing/wj/pkg/config/v1"
+	httppkg "github.com/hustwujing/wj/pkg/util/http"
 )
 
 type fakeConfigManager struct {
@@ -229,7 +229,7 @@ func TestBuildProxyStatusRespRunningWithErrorKeepsRemoteAddr(t *testing.T) {
 			status := &proxy.WorkingStatus{
 				Name: "https", Type: "tcp", Phase: tc.phase, Err: tc.err,
 				RemoteAddr: ":43210",
-				Cfg:        newRawTCPProxyConfig("https"), // RemotePort remains zero (allocated by frps).
+				Cfg:        newRawTCPProxyConfig("https"), // RemotePort remains zero (allocated by wjs).
 			}
 			resp := controller.buildProxyStatusResp(status)
 			if resp.RemoteAddr != tc.remoteAddr {

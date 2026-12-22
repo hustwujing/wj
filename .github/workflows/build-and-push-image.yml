@@ -53,31 +53,31 @@ jobs:
       # prepare image tags
       - name: Prepare Image Tags
         run: |
-          echo "DOCKERFILE_FRPC_PATH=dockerfiles/Dockerfile-for-frpc" >> $GITHUB_ENV
-          echo "DOCKERFILE_FRPS_PATH=dockerfiles/Dockerfile-for-frps" >> $GITHUB_ENV
-          echo "TAG_FRPC=fatedier/frpc:${{ env.TAG_NAME }}" >> $GITHUB_ENV
-          echo "TAG_FRPS=fatedier/frps:${{ env.TAG_NAME }}" >> $GITHUB_ENV
-          echo "TAG_FRPC_GPR=ghcr.io/fatedier/frpc:${{ env.TAG_NAME }}" >> $GITHUB_ENV
-          echo "TAG_FRPS_GPR=ghcr.io/fatedier/frps:${{ env.TAG_NAME }}" >> $GITHUB_ENV
+          echo "DOCKERFILE_WJC_PATH=dockerfiles/Dockerfile-for-wjc" >> $GITHUB_ENV
+          echo "DOCKERFILE_WJS_PATH=dockerfiles/Dockerfile-for-wjs" >> $GITHUB_ENV
+          echo "TAG_WJC=hustwujing/wjc:${{ env.TAG_NAME }}" >> $GITHUB_ENV
+          echo "TAG_WJS=hustwujing/wjs:${{ env.TAG_NAME }}" >> $GITHUB_ENV
+          echo "TAG_WJC_GPR=ghcr.io/hustwujing/wjc:${{ env.TAG_NAME }}" >> $GITHUB_ENV
+          echo "TAG_WJS_GPR=ghcr.io/hustwujing/wjs:${{ env.TAG_NAME }}" >> $GITHUB_ENV
 
-      - name: Build and push frpc
+      - name: Build and push wjc
         uses: docker/build-push-action@v7
         with:
           context: .
-          file: ./dockerfiles/Dockerfile-for-frpc
+          file: ./dockerfiles/Dockerfile-for-wjc
           platforms: linux/amd64,linux/arm/v7,linux/arm64,linux/ppc64le
           push: true
           tags: |
-            ${{ env.TAG_FRPC }}
-            ${{ env.TAG_FRPC_GPR }}
+            ${{ env.TAG_WJC }}
+            ${{ env.TAG_WJC_GPR }}
 
-      - name: Build and push frps
+      - name: Build and push wjs
         uses: docker/build-push-action@v7
         with:
           context: .
-          file: ./dockerfiles/Dockerfile-for-frps
+          file: ./dockerfiles/Dockerfile-for-wjs
           platforms: linux/amd64,linux/arm/v7,linux/arm64,linux/ppc64le
           push: true
           tags: |
-            ${{ env.TAG_FRPS }}
-            ${{ env.TAG_FRPS_GPR }}
+            ${{ env.TAG_WJS }}
+            ${{ env.TAG_WJS_GPR }}

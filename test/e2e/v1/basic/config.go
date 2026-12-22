@@ -6,9 +6,9 @@ import (
 
 	"github.com/onsi/ginkgo/v2"
 
-	"github.com/fatedier/frp/test/e2e/framework"
-	"github.com/fatedier/frp/test/e2e/framework/consts"
-	"github.com/fatedier/frp/test/e2e/pkg/port"
+	"github.com/hustwujing/wj/test/e2e/framework"
+	"github.com/hustwujing/wj/test/e2e/framework/consts"
+	"github.com/hustwujing/wj/test/e2e/pkg/port"
 )
 
 var _ = ginkgo.Describe("[Feature: Config]", func() {
@@ -21,11 +21,11 @@ var _ = ginkgo.Describe("[Feature: Config]", func() {
 
 			portName := port.GenName("TCP")
 			serverConf += fmt.Sprintf(`
-			auth.token = "{{ %s{{ .Envs.FRP_TOKEN }}%s }}"
+			auth.token = "{{ %s{{ .Envs.WJ_TOKEN }}%s }}"
 			`, "`", "`")
 
 			clientConf += fmt.Sprintf(`
-			auth.token = "{{ %s{{ .Envs.FRP_TOKEN }}%s }}"
+			auth.token = "{{ %s{{ .Envs.WJ_TOKEN }}%s }}"
 
 			[[proxies]]
 			name = "tcp"
@@ -34,7 +34,7 @@ var _ = ginkgo.Describe("[Feature: Config]", func() {
 			remotePort = {{ .%s }}
 			`, "`", "`", framework.TCPEchoServerPort, portName)
 
-			f.SetEnvs([]string{"FRP_TOKEN=123"})
+			f.SetEnvs([]string{"WJ_TOKEN=123"})
 			f.RunProcesses(serverConf, []string{clientConf})
 
 			framework.NewRequestExpect(f).PortName(portName).Ensure()
@@ -71,7 +71,7 @@ var _ = ginkgo.Describe("[Feature: Config]", func() {
 
 			f.RunProcesses(serverConf, []string{clientConf})
 
-			client := f.APIClientForFrpc(adminPort)
+			client := f.APIClientForWjc(adminPort)
 			checkProxyFn := func(name string, localPort, remotePort int) {
 				status, err := client.GetProxyStatus(context.Background(), name)
 				framework.ExpectNoError(err)
@@ -117,10 +117,10 @@ var _ = ginkgo.Describe("[Feature: Config]", func() {
 			includes = ["%s","%s"]
 			`, serverPort, proxyConfigPath, proxyConfigPath2))
 
-			_, _, err := f.RunFrps("-c", serverConfigPath)
+			_, _, err := f.RunWjs("-c", serverConfigPath)
 			framework.ExpectNoError(err)
 
-			_, _, err = f.RunFrpc("-c", clientConfigPath)
+			_, _, err = f.RunWjc("-c", clientConfigPath)
 			framework.ExpectNoError(err)
 
 			framework.NewRequestExpect(f).Port(remotePort).Ensure()

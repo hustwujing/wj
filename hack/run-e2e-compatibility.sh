@@ -19,13 +19,13 @@ if [ "${LOG_LEVEL:-}" ]; then
     logLevel="${LOG_LEVEL}"
 fi
 
-currentFrpsPath=${CURRENT_FRPS_PATH:-${ROOT}/bin/frps}
-currentFrpcPath=${CURRENT_FRPC_PATH:-${ROOT}/bin/frpc}
-baselineCount=${FRP_COMPAT_BASELINE_COUNT:-8}
+currentWjsPath=${CURRENT_WJS_PATH:-${ROOT}/bin/wjs}
+currentWjcPath=${CURRENT_WJC_PATH:-${ROOT}/bin/wjc}
+baselineCount=${WJ_COMPAT_BASELINE_COUNT:-8}
 targetOS=${TARGET_OS:-$(go env GOOS)}
 targetArch=${TARGET_ARCH:-$(go env GOARCH)}
 targetPlatform="${targetOS}_${targetArch}"
-cacheRoot=${FRP_COMPAT_CACHE_DIR:-${ROOT}/.cache/e2e-compat}
+cacheRoot=${WJ_COMPAT_CACHE_DIR:-${ROOT}/.cache/e2e-compat}
 
 check_file() {
     if [ ! -f "$2" ]; then
@@ -34,25 +34,25 @@ check_file() {
     fi
 }
 
-check_file "current frps" "${currentFrpsPath}"
-check_file "current frpc" "${currentFrpcPath}"
+check_file "current wjs" "${currentWjsPath}"
+check_file "current wjc" "${currentWjcPath}"
 
 run_current_current=true
 
 run_compatibility() {
     baselineVersion=$1
-    baselineFrpsPath=$2
-    baselineFrpcPath=$3
+    baselineWjsPath=$2
+    baselineWjcPath=$3
 
-    check_file "baseline frps" "${baselineFrpsPath}"
-    check_file "baseline frpc" "${baselineFrpcPath}"
+    check_file "baseline wjs" "${baselineWjsPath}"
+    check_file "baseline wjc" "${baselineWjcPath}"
 
     echo "Running compatibility e2e with baseline ${baselineVersion}"
     ginkgo -nodes=1 --poll-progress-after=60s "${ROOT}/test/e2e/compatibility" -- \
-        -current-frps-path="${currentFrpsPath}" \
-        -current-frpc-path="${currentFrpcPath}" \
-        -baseline-frps-path="${baselineFrpsPath}" \
-        -baseline-frpc-path="${baselineFrpcPath}" \
+        -current-wjs-path="${currentWjsPath}" \
+        -current-wjc-path="${currentWjcPath}" \
+        -baseline-wjs-path="${baselineWjsPath}" \
+        -baseline-wjc-path="${baselineWjcPath}" \
         -baseline-version="${baselineVersion}" \
         -run-current-current="${run_current_current}" \
         -log-level="${logLevel}" \
@@ -72,23 +72,23 @@ github_api_curl() {
 }
 
 resolve_versions() {
-    if [ "${FRP_COMPAT_BASELINE_VERSIONS:-}" ]; then
-        printf "%s\n" "${FRP_COMPAT_BASELINE_VERSIONS}"
+    if [ "${WJ_COMPAT_BASELINE_VERSIONS:-}" ]; then
+        printf "%s\n" "${WJ_COMPAT_BASELINE_VERSIONS}"
         return
     fi
 
     case "${baselineCount}" in
         '' | *[!0-9]*)
-            echo "FRP_COMPAT_BASELINE_COUNT must be a positive integer: ${baselineCount}" >&2
+            echo "WJ_COMPAT_BASELINE_COUNT must be a positive integer: ${baselineCount}" >&2
             exit 1
             ;;
     esac
     if [ "${baselineCount}" -eq 0 ]; then
-        echo "FRP_COMPAT_BASELINE_COUNT must be greater than 0" >&2
+        echo "WJ_COMPAT_BASELINE_COUNT must be greater than 0" >&2
         exit 1
     fi
     if [ "${baselineCount}" -gt 100 ]; then
-        echo "FRP_COMPAT_BASELINE_COUNT must be less than or equal to 100" >&2
+        echo "WJ_COMPAT_BASELINE_COUNT must be less than or equal to 100" >&2
         exit 1
     fi
 
@@ -109,7 +109,7 @@ resolve_versions() {
         releasesPageURL="https://github.com/fatedier/frp/releases"
         if ! releases=$(curl -fsSL "${releasesPageURL}"); then
             echo "Failed to fetch release metadata from GitHub: ${releasesPageURL}" >&2
-            echo "Set FRP_COMPAT_BASELINE_VERSIONS to run with explicit baseline versions." >&2
+            echo "Set WJ_COMPAT_BASELINE_VERSIONS to run with explicit baseline versions." >&2
             exit 1
         fi
         resolvedVersions=$(printf "%s\n" "${releases}" |
@@ -124,19 +124,19 @@ resolve_versions() {
     set -- ${resolvedVersions}
     if [ "$#" -lt "${baselineCount}" ]; then
         echo "Only resolved $# stable release versions from GitHub, expected ${baselineCount}." >&2
-        echo "Set FRP_COMPAT_BASELINE_VERSIONS to run with explicit baseline versions." >&2
+        echo "Set WJ_COMPAT_BASELINE_VERSIONS to run with explicit baseline versions." >&2
         exit 1
     fi
 
     printf "%s\n" "${resolvedVersions}"
 }
 
-if [ "${BASELINE_FRPS_PATH:-}" ] || [ "${BASELINE_FRPC_PATH:-}" ]; then
-    if [ -z "${BASELINE_FRPS_PATH:-}" ] || [ -z "${BASELINE_FRPC_PATH:-}" ]; then
-        echo "BASELINE_FRPS_PATH and BASELINE_FRPC_PATH must be set together"
+if [ "${BASELINE_WJS_PATH:-}" ] || [ "${BASELINE_WJC_PATH:-}" ]; then
+    if [ -z "${BASELINE_WJS_PATH:-}" ] || [ -z "${BASELINE_WJC_PATH:-}" ]; then
+        echo "BASELINE_WJS_PATH and BASELINE_WJC_PATH must be set together"
         exit 1
     fi
-    run_compatibility "${FRP_COMPAT_BASELINE_VERSION:-custom}" "${BASELINE_FRPS_PATH}" "${BASELINE_FRPC_PATH}"
+    run_compatibility "${WJ_COMPAT_BASELINE_VERSION:-custom}" "${BASELINE_WJS_PATH}" "${BASELINE_WJC_PATH}"
     exit 0
 fi
 
@@ -146,17 +146,17 @@ echo "Compatibility baseline versions: ${versions}"
 mkdir -p "${cacheRoot}"
 for version in ${versions}; do
     baselineDir="${cacheRoot}/${version}/${targetPlatform}"
-    if [ ! -f "${baselineDir}/frps" ] || [ ! -f "${baselineDir}/frpc" ]; then
+    if [ ! -f "${baselineDir}/wjs" ] || [ ! -f "${baselineDir}/wjc" ]; then
         tmpDir="${cacheRoot}/.download-${version}-${targetPlatform}"
         rm -rf "${tmpDir}"
         (
             cd "${cacheRoot}"
-            FRP_VERSION="${version}" TARGET_DIRNAME="$(basename "${tmpDir}")" "${ROOT}/hack/download.sh"
+            WJ_VERSION="${version}" TARGET_DIRNAME="$(basename "${tmpDir}")" "${ROOT}/hack/download.sh"
         )
         mkdir -p "$(dirname "${baselineDir}")"
         rm -rf "${baselineDir}"
         mv "${tmpDir}" "${baselineDir}"
     fi
 
-    run_compatibility "${version}" "${baselineDir}/frps" "${baselineDir}/frpc"
+    run_compatibility "${version}" "${baselineDir}/wjs" "${baselineDir}/wjc"
 done

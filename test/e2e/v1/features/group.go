@@ -14,13 +14,13 @@ import (
 	"github.com/onsi/ginkgo/v2"
 	"github.com/onsi/gomega"
 
-	"github.com/fatedier/frp/pkg/sdk/client"
-	"github.com/fatedier/frp/pkg/transport"
-	"github.com/fatedier/frp/test/e2e/framework"
-	"github.com/fatedier/frp/test/e2e/framework/consts"
-	"github.com/fatedier/frp/test/e2e/mock/server/httpserver"
-	"github.com/fatedier/frp/test/e2e/mock/server/streamserver"
-	"github.com/fatedier/frp/test/e2e/pkg/request"
+	"github.com/hustwujing/wj/pkg/sdk/client"
+	"github.com/hustwujing/wj/pkg/transport"
+	"github.com/hustwujing/wj/test/e2e/framework"
+	"github.com/hustwujing/wj/test/e2e/framework/consts"
+	"github.com/hustwujing/wj/test/e2e/mock/server/httpserver"
+	"github.com/hustwujing/wj/test/e2e/mock/server/streamserver"
+	"github.com/hustwujing/wj/test/e2e/pkg/request"
 )
 
 func waitForProxyStatus(proxyClient *client.Client, proxyName, want string) error {
@@ -85,7 +85,7 @@ func waitForServerProxyStatus(port int, proxyName, want string, timeout time.Dur
 			return err
 		}
 		if status.Status != want {
-			return fmt.Errorf("frps proxy %q status %q, want %q", proxyName, status.Status, want)
+			return fmt.Errorf("wjs proxy %q status %q, want %q", proxyName, status.Status, want)
 		}
 		return nil
 	})
@@ -377,11 +377,11 @@ var _ = ginkgo.Describe("[Feature: Group]", func() {
 			`, adminPort, fooPort, remotePort, barPort, remotePort)
 
 			f.RunProcesses(serverConf, []string{clientConf})
-			proxyClient := f.APIClientForFrpc(adminPort)
+			proxyClient := f.APIClientForWjc(adminPort)
 			framework.ExpectNoError(waitForProxyStatus(proxyClient, "foo", "running"))
 			framework.ExpectNoError(waitForProxyStatus(proxyClient, "bar", "running"))
 
-			// Both requests traverse frps, the load-balancing group, frpc, and the
+			// Both requests traverse wjs, the load-balancing group, wjc, and the
 			// corresponding local backend.
 			results := []string{}
 			for range 10 {
@@ -392,8 +392,8 @@ var _ = ginkgo.Describe("[Feature: Group]", func() {
 			}
 			framework.ExpectContainElements(results, []string{"foo", "bar"})
 
-			// frps removes the group listener before deleting the proxy from
-			// its manager. Its offline status is the removal barrier; frpc's
+			// wjs removes the group listener before deleting the proxy from
+			// its manager. Its offline status is the removal barrier; wjc's
 			// local check-failed status alone does not acknowledge that work.
 			for range 2 {
 				framework.ExpectNoError(barServer.Close())
@@ -492,7 +492,7 @@ var _ = ginkgo.Describe("[Feature: Group]", func() {
 			`, adminPort, fooPort, barPort)
 
 			f.RunProcesses(serverConf, []string{clientConf})
-			proxyClient := f.APIClientForFrpc(adminPort)
+			proxyClient := f.APIClientForWjc(adminPort)
 			framework.ExpectNoError(waitForProxyStatus(proxyClient, "foo", "running"))
 			framework.ExpectNoError(waitForProxyStatus(proxyClient, "bar", "running"))
 
@@ -575,7 +575,7 @@ var _ = ginkgo.Describe("[Feature: Group]", func() {
 				release <- struct{}{}
 			}
 			framework.ExpectNoError(waitForProxyStatus(proxyClient, "bar", "check failed"))
-			// HTTPProxy.Close unregisters the group route before frps reports
+			// HTTPProxy.Close unregisters the group route before wjs reports
 			// offline. Only then assert that fresh data-plane requests use foo.
 			framework.ExpectNoError(waitForServerProxyStatus(dashboardPort, "bar", "offline", 5*time.Second))
 			results = doFooBarHTTPRequest(vhostPort, "example.com")

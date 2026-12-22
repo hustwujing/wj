@@ -15,13 +15,13 @@
 package controller
 
 import (
-	"github.com/fatedier/frp/pkg/nathole"
-	plugin "github.com/fatedier/frp/pkg/plugin/server"
-	"github.com/fatedier/frp/pkg/util/tcpmux"
-	"github.com/fatedier/frp/pkg/util/vhost"
-	"github.com/fatedier/frp/server/group"
-	"github.com/fatedier/frp/server/ports"
-	"github.com/fatedier/frp/server/visitor"
+	"github.com/hustwujing/wj/pkg/nathole"
+	plugin "github.com/hustwujing/wj/pkg/plugin/server"
+	"github.com/hustwujing/wj/pkg/util/tcpmux"
+	"github.com/hustwujing/wj/pkg/util/vhost"
+	"github.com/hustwujing/wj/server/group"
+	"github.com/hustwujing/wj/server/ports"
+	"github.com/hustwujing/wj/server/visitor"
 )
 
 // All resource managers and controllers

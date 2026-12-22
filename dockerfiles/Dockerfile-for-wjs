@@ -1,0 +1,28 @@
+FROM node:22 AS web-builder
+
+WORKDIR /web
+COPY web/package.json web/package-lock.json ./
+COPY web/shared/package.json ./shared/package.json
+COPY web/wjc/package.json ./wjc/package.json
+COPY web/wjs/package.json ./wjs/package.json
+RUN npm ci
+COPY web/shared/ ./shared/
+COPY web/wjs/ ./wjs/
+RUN npm run build --workspace wjs
+
+FROM golang:1.26 AS building
+
+COPY . /building
+COPY --from=web-builder /web/wjs/dist /building/web/wjs/dist
+WORKDIR /building
+
+RUN env CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -tags wjs -o bin/wjs ./cmd/wjs
+
+FROM alpine:3
+
+RUN apk add --no-cache tzdata
+
+COPY --from=building /building/bin/wjs /usr/bin/wjs
+COPY --from=building /building/LICENSE /building/NOTICE /usr/share/doc/wj/
+
+ENTRYPOINT ["/usr/bin/wjs"]

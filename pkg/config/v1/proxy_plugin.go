@@ -1,4 +1,4 @@
-// Copyright 2023 The frp Authors
+// Copyright 2023 The wj Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -17,8 +17,8 @@ package v1
 import (
 	"reflect"
 
-	"github.com/fatedier/frp/pkg/util/jsonx"
-	"github.com/fatedier/frp/pkg/util/util"
+	"github.com/hustwujing/wj/pkg/util/jsonx"
+	"github.com/hustwujing/wj/pkg/util/util"
 )
 
 const (

@@ -7,11 +7,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fatedier/frp/client/configmgmt"
-	"github.com/fatedier/frp/pkg/config/source"
-	v1 "github.com/fatedier/frp/pkg/config/v1"
-	"github.com/fatedier/frp/pkg/policy/security"
-	"github.com/fatedier/frp/pkg/vnet"
+	"github.com/hustwujing/wj/client/configmgmt"
+	"github.com/hustwujing/wj/pkg/config/source"
+	v1 "github.com/hustwujing/wj/pkg/config/v1"
+	"github.com/hustwujing/wj/pkg/policy/security"
+	"github.com/hustwujing/wj/pkg/vnet"
 )
 
 func newTestRawTCPProxyConfig(name string) *v1.TCPProxyConfig {
@@ -125,7 +125,7 @@ virtualNet.address = "100.86.0.5/24"
 				t.Fatalf("complete current config: %v", err)
 			}
 
-			configFile := filepath.Join(t.TempDir(), "frpc.toml")
+			configFile := filepath.Join(t.TempDir(), "wjc.toml")
 			if err := os.WriteFile(configFile, []byte(tc.nextConfig), 0o600); err != nil {
 				t.Fatalf("write config: %v", err)
 			}
@@ -220,7 +220,7 @@ type = "virtual_net"
 				t.Fatalf("complete current config: %v", err)
 			}
 
-			configFile := filepath.Join(t.TempDir(), "frpc.toml")
+			configFile := filepath.Join(t.TempDir(), "wjc.toml")
 			if err := os.WriteFile(configFile, []byte(tc.nextConfig), 0o600); err != nil {
 				t.Fatalf("write config: %v", err)
 			}

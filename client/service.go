@@ -28,21 +28,21 @@ import (
 	"github.com/fatedier/golib/crypto"
 	"github.com/samber/lo"
 
-	"github.com/fatedier/frp/client/proxy"
-	"github.com/fatedier/frp/pkg/auth"
-	"github.com/fatedier/frp/pkg/config"
-	"github.com/fatedier/frp/pkg/config/source"
-	v1 "github.com/fatedier/frp/pkg/config/v1"
-	"github.com/fatedier/frp/pkg/config/v1/validation"
-	"github.com/fatedier/frp/pkg/metrics/text"
-	"github.com/fatedier/frp/pkg/msg"
-	"github.com/fatedier/frp/pkg/policy/security"
-	httppkg "github.com/fatedier/frp/pkg/util/http"
-	"github.com/fatedier/frp/pkg/util/log"
-	netpkg "github.com/fatedier/frp/pkg/util/net"
-	"github.com/fatedier/frp/pkg/util/wait"
-	"github.com/fatedier/frp/pkg/util/xlog"
-	"github.com/fatedier/frp/pkg/vnet"
+	"github.com/hustwujing/wj/client/proxy"
+	"github.com/hustwujing/wj/pkg/auth"
+	"github.com/hustwujing/wj/pkg/config"
+	"github.com/hustwujing/wj/pkg/config/source"
+	v1 "github.com/hustwujing/wj/pkg/config/v1"
+	"github.com/hustwujing/wj/pkg/config/v1/validation"
+	"github.com/hustwujing/wj/pkg/metrics/text"
+	"github.com/hustwujing/wj/pkg/msg"
+	"github.com/hustwujing/wj/pkg/policy/security"
+	httppkg "github.com/hustwujing/wj/pkg/util/http"
+	"github.com/hustwujing/wj/pkg/util/log"
+	netpkg "github.com/hustwujing/wj/pkg/util/net"
+	"github.com/hustwujing/wj/pkg/util/wait"
+	"github.com/hustwujing/wj/pkg/util/xlog"
+	"github.com/hustwujing/wj/pkg/vnet"
 )
 
 func init() {
@@ -85,14 +85,14 @@ type ServiceOptions struct {
 	// The Connector shields the underlying connection details, whether it is through TCP or QUIC connection,
 	// and regardless of whether multiplexing is used.
 	//
-	// If it is not set, the default frpc connector will be used.
-	// By using a custom Connector, it can be used to implement a VirtualClient, which connects to frps
+	// If it is not set, the default wjc connector will be used.
+	// By using a custom Connector, it can be used to implement a VirtualClient, which connects to wjs
 	// through a pipe instead of a real physical connection.
 	ConnectorCreator func(context.Context, *v1.ClientCommonConfig) Connector
 
 	// HandleWorkConnCb is a callback function that is called when a new work connection is created.
 	//
-	// If it is not set, the default frpc implementation will be used.
+	// If it is not set, the default wjc implementation will be used.
 	HandleWorkConnCb func(*v1.ProxyBaseConfig, net.Conn, *msg.StartWorkConn) bool
 }
 
@@ -109,7 +109,7 @@ func setServiceOptionsDefault(options *ServiceOptions) error {
 	return nil
 }
 
-// Service is the client service that connects to frps and provides proxy services.
+// Service is the client service that connects to wjs and provides proxy services.
 type Service struct {
 	ctlMu sync.RWMutex
 	// Stores gracefulShutdownDuration independently from ctlMu, because the
@@ -117,7 +117,7 @@ type Service struct {
 	gracefulShutdownDuration atomic.Int64
 	// manager control connection with server
 	ctl *Control
-	// Uniq id got from frps, it will be attached to loginMsg.
+	// Uniq id got from wjs, it will be attached to loginMsg.
 	runID string
 
 	// Auth runtime and encryption materials
@@ -200,8 +200,8 @@ func NewService(options ServiceOptions) (*Service, error) {
 		}
 		webServer = ws
 	}
-	// frpc exposes Go runtime metrics only. They are written by pkg/metrics/text
-	// so that client_golang and protobuf stay out of the frpc binary.
+	// wjc exposes Go runtime metrics only. They are written by pkg/metrics/text
+	// so that client_golang and protobuf stay out of the wjc binary.
 	var metricsHandler http.Handler
 	if options.Common.MetricsServer.Port > 0 {
 		registry := text.NewRegistry()
@@ -306,7 +306,7 @@ func (svr *Service) Run(ctx context.Context) error {
 		}()
 	}
 
-	// first login to frps
+	// first login to wjs
 	svr.loopLoginUntilSuccess(10*time.Second, lo.FromPtr(svr.common.LoginFailExit))
 	if svr.ctl == nil {
 		cancelCause := cancelErr{}
@@ -609,7 +609,7 @@ func (svr *Service) reloadConfigFromSourcesLocked() error {
 	if svr.vnetController == nil && requirements.VirtualNet {
 		return errors.New(
 			"VirtualNet-dependent configuration requires a VirtualNet runtime enabled at startup; " +
-				"restart frpc after configuring featureGates.VirtualNet and virtualNet.address",
+				"restart wjc after configuring featureGates.VirtualNet and virtualNet.address",
 		)
 	}
 

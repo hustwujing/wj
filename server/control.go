@@ -27,20 +27,20 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/fatedier/frp/pkg/auth"
-	"github.com/fatedier/frp/pkg/config"
-	v1 "github.com/fatedier/frp/pkg/config/v1"
-	pkgerr "github.com/fatedier/frp/pkg/errors"
-	"github.com/fatedier/frp/pkg/msg"
-	plugin "github.com/fatedier/frp/pkg/plugin/server"
-	"github.com/fatedier/frp/pkg/transport"
-	"github.com/fatedier/frp/pkg/util/util"
-	"github.com/fatedier/frp/pkg/util/wait"
-	"github.com/fatedier/frp/pkg/util/xlog"
-	"github.com/fatedier/frp/server/controller"
-	"github.com/fatedier/frp/server/metrics"
-	"github.com/fatedier/frp/server/proxy"
-	"github.com/fatedier/frp/server/registry"
+	"github.com/hustwujing/wj/pkg/auth"
+	"github.com/hustwujing/wj/pkg/config"
+	v1 "github.com/hustwujing/wj/pkg/config/v1"
+	pkgerr "github.com/hustwujing/wj/pkg/errors"
+	"github.com/hustwujing/wj/pkg/msg"
+	plugin "github.com/hustwujing/wj/pkg/plugin/server"
+	"github.com/hustwujing/wj/pkg/transport"
+	"github.com/hustwujing/wj/pkg/util/util"
+	"github.com/hustwujing/wj/pkg/util/wait"
+	"github.com/hustwujing/wj/pkg/util/xlog"
+	"github.com/hustwujing/wj/server/controller"
+	"github.com/hustwujing/wj/server/metrics"
+	"github.com/hustwujing/wj/server/proxy"
+	"github.com/hustwujing/wj/server/registry"
 )
 
 type ControlID uint64
@@ -596,8 +596,8 @@ func (ctl *Control) finishLocked() {
 	close(ctl.doneCh)
 }
 
-// When frps get one user connection, we get one work connection from the pool and return it.
-// If no workConn available in the pool, send message to frpc to get one or more
+// When wjs get one user connection, we get one work connection from the pool and return it.
+// If no workConn available in the pool, send message to wjc to get one or more
 // and wait until it is available.
 // return an error if wait timeout
 func (ctl *Control) GetWorkConn(ctx context.Context) (workConn *proxy.WorkConn, err error) {
@@ -619,7 +619,7 @@ func (ctl *Control) GetWorkConn(ctx context.Context) (workConn *proxy.WorkConn, 
 		}
 		xl.Debugf("get work connection from pool")
 	default:
-		// no work connections available in the poll, send message to frpc to get more
+		// no work connections available in the poll, send message to wjc to get more
 
 		if err := ctl.msgDispatcher.SendContext(ctx, &msg.ReqWorkConn{}); err != nil {
 			return nil, fmt.Errorf("request work connection: %w", err)

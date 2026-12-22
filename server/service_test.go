@@ -1,4 +1,4 @@
-// Copyright 2026 The frp Authors
+// Copyright 2026 The wj Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -31,17 +31,17 @@ import (
 	"github.com/fatedier/golib/net/mux"
 	"github.com/stretchr/testify/require"
 
-	"github.com/fatedier/frp/pkg/auth"
-	v1 "github.com/fatedier/frp/pkg/config/v1"
-	"github.com/fatedier/frp/pkg/config/v1/validation"
-	"github.com/fatedier/frp/pkg/msg"
-	plugin "github.com/fatedier/frp/pkg/plugin/server"
-	"github.com/fatedier/frp/pkg/proto/wire"
-	"github.com/fatedier/frp/pkg/util/util"
-	"github.com/fatedier/frp/server/controller"
-	"github.com/fatedier/frp/server/proxy"
-	"github.com/fatedier/frp/server/registry"
-	"github.com/fatedier/frp/server/visitor"
+	"github.com/hustwujing/wj/pkg/auth"
+	v1 "github.com/hustwujing/wj/pkg/config/v1"
+	"github.com/hustwujing/wj/pkg/config/v1/validation"
+	"github.com/hustwujing/wj/pkg/msg"
+	plugin "github.com/hustwujing/wj/pkg/plugin/server"
+	"github.com/hustwujing/wj/pkg/proto/wire"
+	"github.com/hustwujing/wj/pkg/util/util"
+	"github.com/hustwujing/wj/server/controller"
+	"github.com/hustwujing/wj/server/proxy"
+	"github.com/hustwujing/wj/server/registry"
+	"github.com/hustwujing/wj/server/visitor"
 )
 
 func TestWriteWithDeadlineTimesOutAndClearsDeadline(t *testing.T) {

@@ -4,10 +4,10 @@ export default defineConfig({
   test: {
     projects: [
       {
-        extends: './frpc/vite.config.mts',
-        root: './frpc',
+        extends: './wjc/vite.config.mts',
+        root: './wjc',
         test: {
-          name: 'frpc',
+          name: 'wjc',
           environment: 'jsdom',
           css: true,
           server: {
@@ -22,10 +22,10 @@ export default defineConfig({
         },
       },
       {
-        extends: './frps/vite.config.mts',
-        root: './frps',
+        extends: './wjs/vite.config.mts',
+        root: './wjs',
         test: {
-          name: 'frps',
+          name: 'wjs',
           environment: 'jsdom',
           css: true,
           server: {

@@ -8,10 +8,10 @@ import (
 
 	"github.com/onsi/ginkgo/v2"
 
-	"github.com/fatedier/frp/test/e2e/framework"
-	"github.com/fatedier/frp/test/e2e/framework/consts"
-	"github.com/fatedier/frp/test/e2e/pkg/port"
-	"github.com/fatedier/frp/test/e2e/pkg/request"
+	"github.com/hustwujing/wj/test/e2e/framework"
+	"github.com/hustwujing/wj/test/e2e/framework/consts"
+	"github.com/hustwujing/wj/test/e2e/pkg/port"
+	"github.com/hustwujing/wj/test/e2e/pkg/request"
 )
 
 var _ = ginkgo.Describe("[Feature: Server Manager]", func() {
@@ -78,7 +78,7 @@ var _ = ginkgo.Describe("[Feature: Server Manager]", func() {
 		// Not Allowed
 		framework.NewRequestExpect(f).Port(tcpPortNotAllowed).ExpectError(true).Ensure()
 
-		// Unavailable, already bind by frps
+		// Unavailable, already bind by wjs
 		framework.NewRequestExpect(f).PortName(consts.PortServerName).ExpectError(true).Ensure()
 
 		// UDP
@@ -112,7 +112,7 @@ var _ = ginkgo.Describe("[Feature: Server Manager]", func() {
 
 		f.RunProcesses(serverConf, []string{clientConf})
 
-		client := f.APIClientForFrpc(adminPort)
+		client := f.APIClientForWjc(adminPort)
 
 		// tcp random port
 		status, err := client.GetProxyStatus(context.Background(), "tcp")

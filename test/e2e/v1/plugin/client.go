@@ -13,15 +13,15 @@ import (
 	"github.com/onsi/ginkgo/v2"
 	pp "github.com/pires/go-proxyproto"
 
-	"github.com/fatedier/frp/pkg/transport"
-	"github.com/fatedier/frp/pkg/util/log"
-	"github.com/fatedier/frp/test/e2e/framework"
-	"github.com/fatedier/frp/test/e2e/framework/consts"
-	"github.com/fatedier/frp/test/e2e/mock/server/httpserver"
-	"github.com/fatedier/frp/test/e2e/mock/server/streamserver"
-	"github.com/fatedier/frp/test/e2e/pkg/cert"
-	"github.com/fatedier/frp/test/e2e/pkg/port"
-	"github.com/fatedier/frp/test/e2e/pkg/request"
+	"github.com/hustwujing/wj/pkg/transport"
+	"github.com/hustwujing/wj/pkg/util/log"
+	"github.com/hustwujing/wj/test/e2e/framework"
+	"github.com/hustwujing/wj/test/e2e/framework/consts"
+	"github.com/hustwujing/wj/test/e2e/mock/server/httpserver"
+	"github.com/hustwujing/wj/test/e2e/mock/server/streamserver"
+	"github.com/hustwujing/wj/test/e2e/pkg/cert"
+	"github.com/hustwujing/wj/test/e2e/pkg/port"
+	"github.com/hustwujing/wj/test/e2e/pkg/request"
 )
 
 var _ = ginkgo.Describe("[Feature: Client-Plugins]", func() {
@@ -79,7 +79,7 @@ var _ = ginkgo.Describe("[Feature: Client-Plugins]", func() {
 			for _, test := range tests {
 				clientConf.WriteString(getProxyConf(test.proxyName, test.portName, test.extraConfig) + "\n")
 			}
-			// run frps and frpc
+			// run wjs and wjc
 			f.RunProcesses(serverConf, []string{clientConf.String()})
 
 			for _, test := range tests {
@@ -388,7 +388,7 @@ var _ = ginkgo.Describe("[Feature: Client-Plugins]", func() {
 			[proxies.plugin]
 			type = "http2http"
 			localAddr = "127.0.0.1:%d"
-			requestHeaders.set.x-from-where = "frp"
+			requestHeaders.set.x-from-where = "wj"
 			`, remotePort, localPort)
 
 			f.RunProcesses(serverConf, []string{clientConf})
@@ -406,7 +406,7 @@ var _ = ginkgo.Describe("[Feature: Client-Plugins]", func() {
 				RequestModify(func(r *request.Request) {
 					r.HTTP().HTTPHost("example.com")
 				}).
-				ExpectResp([]byte("frp")).
+				ExpectResp([]byte("wj")).
 				Ensure()
 		})
 	})

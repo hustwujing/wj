@@ -1,0 +1,27 @@
+[Unit]
+Description=WJ reverse proxy client (FRP compatible)
+Documentation=https://github.com/hustwujing/wj
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=wjc
+Group=wjc
+WorkingDirectory=/opt/wj
+ExecStart=/opt/wj/current/wjc -c /etc/wj/wjc.toml
+Restart=always
+RestartSec=5s
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/log/wj
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

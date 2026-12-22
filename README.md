@@ -1,60 +1,35 @@
-# frp
+# WJ
 
-[![Build Status](https://circleci.com/gh/fatedier/frp.svg?style=shield)](https://circleci.com/gh/fatedier/frp)
-[![GitHub release](https://img.shields.io/github/tag/fatedier/frp.svg?label=release)](https://github.com/fatedier/frp/releases)
-[![GitHub Releases Stats](https://img.shields.io/github/downloads/fatedier/frp/total.svg?logo=github)](https://somsubhra.github.io/github-release-stats/?username=fatedier&repository=frp)
+[中文说明](README_zh.md) · [Configuration files](#configuration-files) · [Releases](https://github.com/hustwujing/wj/releases)
 
-[README](README.md) | [中文文档](README_zh.md)
+WJ connects services across networks using a client (`wjc`) and server (`wjs`).
+It supports TCP, UDP, HTTP, HTTPS and peer-to-peer connections.
+This project is maintained by [hustwujing](https://github.com/hustwujing).
+See [NOTICE](NOTICE) for upstream attribution and [LICENSE](LICENSE) for terms.
 
-## Sponsors
+## Build
 
-frp is an open source project with its ongoing development made possible entirely by the support of our awesome sponsors. If you'd like to join them, please consider [sponsoring frp's development](https://github.com/sponsors/fatedier).
+Use Go 1.26 and Node.js 22. From the repository root run:
 
-<h3 align="center">Gold Sponsors</h3>
-<!--gold sponsors start-->
-<div align="center">
+```sh
+make web-ci
+make build
+bin/wjs verify -c conf/wjs.toml
+bin/wjc verify -c conf/wjc.toml
+```
 
-## Recall.ai - API for meeting recordings
+Without the dashboard build, `make build` produces command-line binaries only.
+The sample configuration runs both ends on the same machine. Use an authenticated
+configuration and restrict network access before deploying beyond localhost.
 
-If you're looking for a meeting recording API, consider checking out [Recall.ai](https://www.recall.ai/?utm_source=github&utm_medium=sponsorship&utm_campaign=fatedier-frp),
+## Architecture
 
-an API that records Zoom, Google Meet, Microsoft Teams, in-person meetings, and more.
-
-</div>
-
-<p align="center">
-  <a href="https://jb.gg/frp" target="_blank">
-    <img width="420px" src="https://raw.githubusercontent.com/fatedier/frp/dev/doc/pic/sponsor_jetbrains.jpg">
-	<br>
-	<b>The complete IDE crafted for professional Go developers</b>
-  </a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/beclab/Olares" target="_blank">
-    <img width="420px" src="https://raw.githubusercontent.com/fatedier/frp/dev/doc/pic/sponsor_olares.jpeg">
-	<br>
-	<b>The sovereign cloud that puts you in control</b>
-	<br>
-	<sub>An open source, self-hosted alternative to public clouds, built for data ownership and privacy</sub>
-  </a>
-</p>
-
-<!--gold sponsors end-->
-
-## What is frp?
-
-frp is a fast reverse proxy that allows you to expose a local server located behind a NAT or firewall to the Internet. It currently supports **TCP** and **UDP**, as well as **HTTP** and **HTTPS** protocols, enabling requests to be forwarded to internal services via domain name.
-
-frp also offers a P2P connect mode.
+```text
+User → wjs on the public server ⇄ wjc on the private network → local service
+```
 
 ## Table of Contents
 
-<!-- vim-markdown-toc GFM -->
-
-* [Development Status](#development-status)
-    * [About V2](#about-v2)
-* [Architecture](#architecture)
 * [Example Usage](#example-usage)
     * [Access your computer in a LAN network via SSH](#access-your-computer-in-a-lan-network-via-ssh)
     * [Multiple SSH services sharing the same port](#multiple-ssh-services-sharing-the-same-port)
@@ -79,7 +54,7 @@ frp also offers a P2P connect mode.
         * [OIDC Authentication](#oidc-authentication)
     * [Encryption and Compression](#encryption-and-compression)
         * [TLS](#tls)
-    * [Hot-Reloading frpc configuration](#hot-reloading-frpc-configuration)
+    * [Hot-Reloading wjc configuration](#hot-reloading-wjc-configuration)
     * [Get proxy status from client](#get-proxy-status-from-client)
     * [Only allowing certain ports on the server](#only-allowing-certain-ports-on-the-server)
     * [Port Reuse](#port-reuse)
@@ -100,7 +75,7 @@ frp also offers a P2P connect mode.
     * [Custom Subdomain Names](#custom-subdomain-names)
     * [URL Routing](#url-routing)
     * [TCP Port Multiplexing](#tcp-port-multiplexing)
-    * [Connecting to frps via PROXY](#connecting-to-frps-via-proxy)
+    * [Connecting to wjs via PROXY](#connecting-to-wjs-via-proxy)
     * [Port range mapping](#port-range-mapping)
     * [Client Plugins](#client-plugins)
     * [Server Manage Plugins](#server-manage-plugins)
@@ -110,67 +85,32 @@ frp also offers a P2P connect mode.
     * [Available Feature Gates](#available-feature-gates)
     * [Enabling Feature Gates](#enabling-feature-gates)
     * [Feature Lifecycle](#feature-lifecycle)
-* [Related Projects](#related-projects)
-* [Contributing](#contributing)
-* [Donation](#donation)
-    * [GitHub Sponsors](#github-sponsors)
-    * [PayPal](#paypal)
-
-<!-- vim-markdown-toc -->
-
-## Development Status
-
-frp is currently under development. You can try the latest release version in the `master` branch, or use the `dev` branch to access the version currently in development.
-
-We are currently working on version 2 and attempting to perform some code refactoring and improvements. However, please note that it will not be compatible with version 1.
-
-We will transition from version 0 to version 1 at the appropriate time and will only accept bug fixes and improvements, rather than big feature requests.
-
-### About V2
-
-The complexity and difficulty of the v2 version are much higher than anticipated. I can only work on its development during fragmented time periods, and the constant interruptions disrupt productivity significantly. Given this situation, we will continue to optimize and iterate on the current version until we have more free time to proceed with the major version overhaul.
-
-The concept behind v2 is based on my years of experience and reflection in the cloud-native domain, particularly in K8s and ServiceMesh. Its core is a modernized four-layer and seven-layer proxy, similar to envoy. This proxy itself is highly scalable, not only capable of implementing the functionality of intranet penetration but also applicable to various other domains. Building upon this highly scalable core, we aim to implement all the capabilities of frp v1 while also addressing the functionalities that were previously unachievable or difficult to implement in an elegant manner. Furthermore, we will maintain efficient development and iteration capabilities.
-
-In addition, I envision frp itself becoming a highly extensible system and platform, similar to how we can provide a range of extension capabilities based on K8s. In K8s, we can customize development according to enterprise needs, utilizing features such as CRD, controller mode, webhook, CSI, and CNI. In frp v1, we introduced the concept of server plugins, which implemented some basic extensibility. However, it relies on a simple HTTP protocol and requires users to start independent processes and manage them on their own. This approach is far from flexible and convenient, and real-world demands vary greatly. It is unrealistic to expect a non-profit open-source project maintained by a few individuals to meet everyone's needs.
-
-Finally, we acknowledge that the current design of modules such as configuration management, permission verification, certificate management, and API management is not modern enough. While we may carry out some optimizations in the v1 version, ensuring compatibility remains a challenging issue that requires a considerable amount of effort to address.
-
-We sincerely appreciate your support for frp.
-
-## Architecture
-
-<p align="center">
-  <img src="/doc/pic/architecture.jpg" alt="architecture" width="760">
-</p>
-
 ## Example Usage
 
-To begin, download the latest program for your operating system and architecture from the [Release](https://github.com/fatedier/frp/releases) page.
+To begin, download the latest program for your operating system and architecture from the [Release](https://github.com/hustwujing/wj/releases) page.
 
-Next, place the `frps` binary and server configuration file on Server A, which has a public IP address.
+Next, place the `wjs` binary and server configuration file on Server A, which has a public IP address.
 
-Finally, place the `frpc` binary and client configuration file on Server B, which is located on a LAN that cannot be directly accessed from the public internet.
+Finally, place the `wjc` binary and client configuration file on Server B, which is located on a LAN that cannot be directly accessed from the public internet.
 
-Some antiviruses improperly mark frpc as malware and delete it. This is due to frp being a networking tool capable of creating reverse proxies. Antiviruses sometimes flag reverse proxies due to their ability to bypass firewall port restrictions. If you are using antivirus, then you may need to whitelist/exclude frpc in your antivirus settings to avoid accidental quarantine/deletion. See [issue 3637](https://github.com/fatedier/frp/issues/3637) for more details.
 
 ### Access your computer in a LAN network via SSH
 
-1. Modify `frps.toml` on server A by setting the `bindPort` for frp clients to connect to:
+1. Modify `wjs.toml` on server A by setting the `bindPort` for wj clients to connect to:
 
   ```toml
-  # frps.toml
+  # wjs.toml
   bindPort = 7000
   ```
 
-2. Start `frps` on server A:
+2. Start `wjs` on server A:
 
-  `./frps -c ./frps.toml`
+  `./wjs -c ./wjs.toml`
 
-3. Modify `frpc.toml` on server B and set the `serverAddr` field to the public IP address of your frps server:
+3. Modify `wjc.toml` on server B and set the `serverAddr` field to the public IP address of your wjs server:
 
   ```toml
-  # frpc.toml
+  # wjc.toml
   serverAddr = "x.x.x.x"
   serverPort = 7000
 
@@ -182,11 +122,11 @@ Some antiviruses improperly mark frpc as malware and delete it. This is due to f
   remotePort = 6000
   ```
 
-Note that the `localPort` (listened on the client) and `remotePort` (exposed on the server) are used for traffic going in and out of the frp system, while the `serverPort` is used for communication between frps and frpc.
+Note that the `localPort` (listened on the client) and `remotePort` (exposed on the server) are used for traffic going in and out of the wj system, while the `serverPort` is used for communication between wjs and wjc.
 
-4. Start `frpc` on server B:
+4. Start `wjc` on server B:
 
-  `./frpc -c ./frpc.toml`
+  `./wjc -c ./wjc.toml`
 
 5. To access server B from another machine through server A via SSH (assuming the username is `test`), use the following command:
 
@@ -196,14 +136,14 @@ Note that the `localPort` (listened on the client) and `remotePort` (exposed on 
 
 This example implements multiple SSH services exposed through the same port using a proxy of type tcpmux. Similarly, as long as the client supports the HTTP Connect proxy connection method, port reuse can be achieved in this way.
 
-1. Deploy frps on a machine with a public IP and modify the frps.toml file. Here is a simplified configuration:
+1. Deploy wjs on a machine with a public IP and modify the wjs.toml file. Here is a simplified configuration:
 
   ```toml
   bindPort = 7000
   tcpmuxHTTPConnectPort = 5002
   ```
 
-2. Deploy frpc on the internal machine A with the following configuration:
+2. Deploy wjc on the internal machine A with the following configuration:
 
   ```toml
   serverAddr = "x.x.x.x"
@@ -218,7 +158,7 @@ This example implements multiple SSH services exposed through the same port usin
   localPort = 22
   ```
 
-3. Deploy another frpc on the internal machine B with the following configuration:
+3. Deploy another wjc on the internal machine B with the following configuration:
 
   ```toml
   serverAddr = "x.x.x.x"
@@ -245,26 +185,26 @@ This example implements multiple SSH services exposed through the same port usin
 
 Sometimes we need to expose a local web service behind a NAT network to others for testing purposes with our own domain name.
 
-Unfortunately, we cannot resolve a domain name to a local IP. However, we can use frp to expose an HTTP(S) service.
+Unfortunately, we cannot resolve a domain name to a local IP. However, we can use wj to expose an HTTP(S) service.
 
-1. Modify `frps.toml` and set the HTTP port for vhost to 8080:
+1. Modify `wjs.toml` and set the HTTP port for vhost to 8080:
 
   ```toml
-  # frps.toml
+  # wjs.toml
   bindPort = 7000
   vhostHTTPPort = 8080
   ```
 
   If you want to configure an https proxy, you need to set up the `vhostHTTPSPort`.
 
-2. Start `frps`:
+2. Start `wjs`:
 
-  `./frps -c ./frps.toml`
+  `./wjs -c ./wjs.toml`
 
-3. Modify `frpc.toml` and set `serverAddr` to the IP address of the remote frps server. Specify the `localPort` of your web service:
+3. Modify `wjc.toml` and set `serverAddr` to the IP address of the remote wjs server. Specify the `localPort` of your web service:
 
   ```toml
-  # frpc.toml
+  # wjc.toml
   serverAddr = "x.x.x.x"
   serverPort = 7000
 
@@ -275,31 +215,31 @@ Unfortunately, we cannot resolve a domain name to a local IP. However, we can us
   customDomains = ["www.example.com"]
   ```
 
-4. Start `frpc`:
+4. Start `wjc`:
 
-  `./frpc -c ./frpc.toml`
+  `./wjc -c ./wjc.toml`
 
-5. Map the A record of `www.example.com` to either the public IP of the remote frps server or a CNAME record pointing to your original domain.
+5. Map the A record of `www.example.com` to either the public IP of the remote wjs server or a CNAME record pointing to your original domain.
 
 6. Visit your local web service using url `http://www.example.com:8080`.
 
 ### Forward DNS query requests
 
-1. Modify `frps.toml`:
+1. Modify `wjs.toml`:
 
   ```toml
-  # frps.toml
+  # wjs.toml
   bindPort = 7000
   ```
 
-2. Start `frps`:
+2. Start `wjs`:
 
-  `./frps -c ./frps.toml`
+  `./wjs -c ./wjs.toml`
 
-3. Modify `frpc.toml` and set `serverAddr` to the IP address of the remote frps server. Forward DNS query requests to the Google Public DNS server `8.8.8.8:53`:
+3. Modify `wjc.toml` and set `serverAddr` to the IP address of the remote wjs server. Forward DNS query requests to the Google Public DNS server `8.8.8.8:53`:
 
   ```toml
-  # frpc.toml
+  # wjc.toml
   serverAddr = "x.x.x.x"
   serverPort = 7000
 
@@ -311,9 +251,9 @@ Unfortunately, we cannot resolve a domain name to a local IP. However, we can us
   remotePort = 6000
   ```
 
-4. Start frpc:
+4. Start wjc:
 
-  `./frpc -c ./frpc.toml`
+  `./wjc -c ./wjc.toml`
 
 5. Test DNS resolution using the `dig` command:
 
@@ -323,12 +263,12 @@ Unfortunately, we cannot resolve a domain name to a local IP. However, we can us
 
 Expose a Unix domain socket (e.g. the Docker daemon socket) as TCP.
 
-Configure `frps` as above.
+Configure `wjs` as above.
 
-1. Start `frpc` with the following configuration:
+1. Start `wjc` with the following configuration:
 
   ```toml
-  # frpc.toml
+  # wjc.toml
   serverAddr = "x.x.x.x"
   serverPort = 7000
 
@@ -349,12 +289,12 @@ Configure `frps` as above.
 
 Expose a simple HTTP file server to access files stored in the LAN from the public Internet.
 
-Configure `frps` as described above, then:
+Configure `wjs` as described above, then:
 
-1. Start `frpc` with the following configuration:
+1. Start `wjc` with the following configuration:
 
   ```toml
-  # frpc.toml
+  # wjc.toml
   serverAddr = "x.x.x.x"
   serverPort = 7000
 
@@ -370,16 +310,16 @@ Configure `frps` as described above, then:
   httpPassword = "abc"
   ```
 
-2. Visit `http://x.x.x.x:6000/static/` from your browser and specify correct username and password to view files in `/tmp/files` on the `frpc` machine.
+2. Visit `http://x.x.x.x:6000/static/` from your browser and specify correct username and password to view files in `/tmp/files` on the `wjc` machine.
 
 ### Enable HTTPS for a local HTTP(S) service
 
 You may substitute `https2https` for the plugin, and point the `localAddr` to a HTTPS endpoint.
 
-1. Start `frpc` with the following configuration:
+1. Start `wjc` with the following configuration:
 
   ```toml
-  # frpc.toml
+  # wjc.toml
   serverAddr = "x.x.x.x"
   serverPort = 7000
 
@@ -394,7 +334,7 @@ You may substitute `https2https` for the plugin, and point the `localAddr` to a 
   crtPath = "./server.crt"
   keyPath = "./server.key"
   hostHeaderRewrite = "127.0.0.1"
-  requestHeaders.set.x-from-where = "frp"
+  requestHeaders.set.x-from-where = "wj"
   ```
 
 2. Visit `https://test.example.com`.
@@ -403,12 +343,12 @@ You may substitute `https2https` for the plugin, and point the `localAddr` to a 
 
 To mitigate risks associated with exposing certain services directly to the public network, STCP (Secret TCP) mode requires a preshared key to be used for access to the service from other clients.
 
-Configure `frps` same as above.
+Configure `wjs` same as above.
 
-1. Start `frpc` on machine B with the following config. This example is for exposing the SSH service (port 22), and note the `secretKey` field for the preshared key, and that the `remotePort` field is removed here:
+1. Start `wjc` on machine B with the following config. This example is for exposing the SSH service (port 22), and note the `secretKey` field for the preshared key, and that the `remotePort` field is removed here:
 
   ```toml
-  # frpc.toml
+  # wjc.toml
   serverAddr = "x.x.x.x"
   serverPort = 7000
 
@@ -420,10 +360,10 @@ Configure `frps` same as above.
   localPort = 22
   ```
 
-2. Start another `frpc` (typically on another machine C) with the following config to access the SSH service with a security key (`secretKey` field):
+2. Start another `wjc` (typically on another machine C) with the following config to access the SSH service with a security key (`secretKey` field):
 
   ```toml
-  # frpc.toml
+  # wjc.toml
   serverAddr = "x.x.x.x"
   serverPort = 7000
 
@@ -442,14 +382,14 @@ Configure `frps` same as above.
 
 ### P2P Mode
 
-**xtcp** is designed to transmit large amounts of data directly between clients. A frps server is still needed, as P2P here only refers to the actual data transmission.
+**xtcp** is designed to transmit large amounts of data directly between clients. A wjs server is still needed, as P2P here only refers to the actual data transmission.
 
 Note that it may not work with all types of NAT devices. You might want to fallback to stcp if xtcp doesn't work.
 
-1. Start `frpc` on machine B, and expose the SSH port. Note that the `remotePort` field is removed:
+1. Start `wjc` on machine B, and expose the SSH port. Note that the `remotePort` field is removed:
 
   ```toml
-  # frpc.toml
+  # wjc.toml
   serverAddr = "x.x.x.x"
   serverPort = 7000
   # set up a new stun server if the default one is not available.
@@ -463,10 +403,10 @@ Note that it may not work with all types of NAT devices. You might want to fallb
   localPort = 22
   ```
 
-2. Start another `frpc` (typically on another machine C) with the configuration to connect to SSH using P2P mode:
+2. Start another `wjc` (typically on another machine C) with the configuration to connect to SSH using P2P mode:
 
   ```toml
-  # frpc.toml
+  # wjc.toml
   serverAddr = "x.x.x.x"
   serverPort = 7000
   # set up a new stun server if the default one is not available.
@@ -499,17 +439,17 @@ Examples use TOML format, but you can still use YAML or JSON.
 
 These configuration files is for reference only. Please do not use this configuration directly to run the program as it may have various issues.
 
-[Full configuration file for frps (Server)](./conf/frps_full_example.toml)
+[Full configuration file for wjs (Server)](./conf/wjs_full_example.toml)
 
-[Full configuration file for frpc (Client)](./conf/frpc_full_example.toml)
+[Full configuration file for wjc (Client)](./conf/wjc_full_example.toml)
 
 ### Using Environment Variables
 
 Environment variables can be referenced in the configuration file, using Go's standard format:
 
 ```toml
-# frpc.toml
-serverAddr = "{{ .Envs.FRP_SERVER_ADDR }}"
+# wjc.toml
+serverAddr = "{{ .Envs.WJ_SERVER_ADDR }}"
 serverPort = 7000
 
 [[proxies]]
@@ -517,25 +457,25 @@ name = "ssh"
 type = "tcp"
 localIP = "127.0.0.1"
 localPort = 22
-remotePort = {{ .Envs.FRP_SSH_REMOTE_PORT }}
+remotePort = {{ .Envs.WJ_SSH_REMOTE_PORT }}
 ```
 
-With the config above, variables can be passed into `frpc` program like this:
+With the config above, variables can be passed into `wjc` program like this:
 
 ```
-export FRP_SERVER_ADDR=x.x.x.x
-export FRP_SSH_REMOTE_PORT=6000
-./frpc -c ./frpc.toml
+export WJ_SERVER_ADDR=x.x.x.x
+export WJ_SSH_REMOTE_PORT=6000
+./wjc -c ./wjc.toml
 ```
 
-`frpc` will render configuration file template using OS environment variables. Remember to prefix your reference with `.Envs`.
+`wjc` will render configuration file template using OS environment variables. Remember to prefix your reference with `.Envs`.
 
 ### Split Configures Into Different Files
 
 You can split multiple proxy configs into different files and include them in the main file.
 
 ```toml
-# frpc.toml
+# wjc.toml
 serverAddr = "x.x.x.x"
 serverPort = 7000
 includes = ["./confd/*.toml"]
@@ -554,7 +494,7 @@ remotePort = 6000
 
 ### Server Dashboard
 
-Check frp's status and proxies' statistics information by Dashboard.
+Check wj's status and proxies' statistics information by Dashboard.
 
 Configure a port for dashboard to enable this feature:
 
@@ -586,7 +526,7 @@ Then visit `https://[serverAddr]:7500` to see the dashboard in secure HTTPS conn
 
 ### Client Admin UI
 
-The Client Admin UI helps you check and manage frpc's configuration and proxies.
+The Client Admin UI helps you check and manage wjc's configuration and proxies.
 
 Configure an address for admin UI to enable this feature:
 
@@ -601,7 +541,7 @@ Then visit `http://127.0.0.1:7400` to see admin UI, with username and password b
 
 #### Dynamic Proxy Management (Store)
 
-You can dynamically create, update, and delete proxies and visitors at runtime through the Web UI or API, without restarting frpc.
+You can dynamically create, update, and delete proxies and visitors at runtime through the Web UI or API, without restarting wjc.
 
 To enable this feature, configure `store.path` to specify a file for persisting the configurations:
 
@@ -610,19 +550,19 @@ To enable this feature, configure `store.path` to specify a file for persisting 
 path = "./db.json"
 ```
 
-Proxies and visitors managed through the Store are saved to disk and automatically restored on frpc restart. They work alongside proxies defined in the configuration file — Store entries take precedence when names conflict.
+Proxies and visitors managed through the Store are saved to disk and automatically restored on wjc restart. They work alongside proxies defined in the configuration file — Store entries take precedence when names conflict.
 
 ### Monitor
 
-When web server is enabled, frps will save monitor data in cache for 7 days. It will be cleared after process restart.
+When web server is enabled, wjs will save monitor data in cache for 7 days. It will be cleared after process restart.
 
-Both frps and frpc support a separate `metricsServer` listener for health checks and optional profiling, without enabling the dashboard or admin API. It is disabled by default (`metricsServer.port = 0`) and binds to `127.0.0.1` unless configured otherwise.
+Both wjs and wjc support a separate `metricsServer` listener for health checks and optional profiling, without enabling the dashboard or admin API. It is disabled by default (`metricsServer.port = 0`) and binds to `127.0.0.1` unless configured otherwise.
 
-`/healthz` returns an empty HTTP 200 response without authentication. It checks that the HTTP server is responding; it does not indicate whether frpc is connected to frps or whether proxies are ready.
+`/healthz` returns an empty HTTP 200 response without authentication. It checks that the HTTP server is responding; it does not indicate whether wjc is connected to wjs or whether proxies are ready.
 
 #### Prometheus
 
-Configure a dedicated listener in `frps.toml`:
+Configure a dedicated listener in `wjs.toml`:
 
 ```toml
 metricsServer.addr = "127.0.0.1"
@@ -636,36 +576,36 @@ metricsServer.password = "change-me"
 # metricsServer.pprofEnable = true
 ```
 
-Scrape `http://127.0.0.1:7501/metrics` using these Basic Auth credentials. This automatically enables frps business metrics, even when `webServer` is disabled and `enablePrometheus` is unset. Credentials and TLS are independent of `webServer`; when credentials are configured, both `/metrics` and profiling endpoints require authentication. `/healthz` remains anonymous.
+Scrape `http://127.0.0.1:7501/metrics` using these Basic Auth credentials. This automatically enables wjs business metrics, even when `webServer` is disabled and `enablePrometheus` is unset. Credentials and TLS are independent of `webServer`; when credentials are configured, both `/metrics` and profiling endpoints require authentication. `/healthz` remains anonymous.
 
-Set `metricsServer.pprofEnable = true` to expose `/debug/pprof/` and profiling endpoints on this listener. `/debug/pprof/cmdline` is excluded. frpc serves `/metrics` on this listener too, with Go runtime metrics only: no proxy, traffic or client data, and the same set of metrics on every platform.
+Set `metricsServer.pprofEnable = true` to expose `/debug/pprof/` and profiling endpoints on this listener. `/debug/pprof/cmdline` is excluded. wjc serves `/metrics` on this listener too, with Go runtime metrics only: no proxy, traffic or client data, and the same set of metrics on every platform.
 
-The `/healthz`, `/metrics`, and pprof endpoints on `webServer` are deprecated but remain available. `enablePrometheus = true` still enables the legacy frps `/metrics` endpoint on the dashboard listener. Migrate health probes, Prometheus scrapes, and profiling to `metricsServer`; the dashboard and admin APIs continue to use `webServer`.
+The `/healthz`, `/metrics`, and pprof endpoints on `webServer` are deprecated but remain available. `enablePrometheus = true` still enables the legacy wjs `/metrics` endpoint on the dashboard listener. Migrate health probes, Prometheus scrapes, and profiling to `metricsServer`; the dashboard and admin APIs continue to use `webServer`.
 
 ### Authenticating the Client
 
-There are 2 authentication methods to authenticate frpc with frps. 
+There are 2 authentication methods to authenticate wjc with wjs.
 
-You can decide which one to use by configuring `auth.method` in `frpc.toml` and `frps.toml`, the default one is token.
+You can decide which one to use by configuring `auth.method` in `wjc.toml` and `wjs.toml`, the default one is token.
 
-Configuring `auth.additionalScopes = ["HeartBeats"]` will use the configured authentication method to add and validate authentication on every heartbeat between frpc and frps.
+Configuring `auth.additionalScopes = ["HeartBeats"]` will use the configured authentication method to add and validate authentication on every heartbeat between wjc and wjs.
 
-Configuring `auth.additionalScopes = ["NewWorkConns"]` will do the same for every new work connection between frpc and frps.
+Configuring `auth.additionalScopes = ["NewWorkConns"]` will do the same for every new work connection between wjc and wjs.
 
 #### Token Authentication
 
-When specifying `auth.method = "token"` in `frpc.toml` and `frps.toml` - token based authentication will be used.
+When specifying `auth.method = "token"` in `wjc.toml` and `wjs.toml` - token based authentication will be used.
 
-Make sure to specify the same `auth.token` in `frps.toml` and `frpc.toml` for frpc to pass frps validation
+Make sure to specify the same `auth.token` in `wjs.toml` and `wjc.toml` for wjc to pass wjs validation
 
 ##### Token Source
 
-frp supports reading authentication tokens from external sources using the `tokenSource` configuration. Currently, file-based token source is supported.
+wj supports reading authentication tokens from external sources using the `tokenSource` configuration. Currently, file-based token source is supported.
 
 **File-based token source:**
 
 ```toml
-# frpc.toml
+# wjc.toml
 auth.method = "token"
 auth.tokenSource.type = "file"
 auth.tokenSource.file.path = "/path/to/token/file"
@@ -675,21 +615,21 @@ The token will be read from the specified file at startup. This is useful for sc
 
 #### OIDC Authentication
 
-When specifying `auth.method = "oidc"` in `frpc.toml` and `frps.toml` - OIDC based authentication will be used.
+When specifying `auth.method = "oidc"` in `wjc.toml` and `wjs.toml` - OIDC based authentication will be used.
 
 OIDC stands for OpenID Connect, and the flow used is called [Client Credentials Grant](https://tools.ietf.org/html/rfc6749#section-4.4).
 
-To use this authentication type - configure `frpc.toml` and `frps.toml` as follows:
+To use this authentication type - configure `wjc.toml` and `wjs.toml` as follows:
 
 ```toml
-# frps.toml
+# wjs.toml
 auth.method = "oidc"
 auth.oidc.issuer = "https://example-oidc-issuer.com/"
 auth.oidc.audience = "https://oidc-audience.com/.default"
 ```
 
 ```toml
-# frpc.toml
+# wjc.toml
 auth.method = "oidc"
 auth.oidc.clientID = "98692467-37de-409a-9fac-bb2585826f18" # Replace with OIDC client ID
 auth.oidc.clientSecret = "oidc_secret"
@@ -702,7 +642,7 @@ auth.oidc.tokenEndpointURL = "https://example-oidc-endpoint.com/oauth2/v2.0/toke
 The features are off by default. You can turn on encryption and/or compression:
 
 ```toml
-# frpc.toml
+# wjc.toml
 
 [[proxies]]
 name = "ssh"
@@ -717,11 +657,11 @@ transport.useCompression = true
 
 Since v0.50.0, the default value of `transport.tls.enable` and `transport.tls.disableCustomTLSFirstByte` has been changed to true, and tls is enabled by default.
 
-For port multiplexing, frp sends a first byte `0x17` to dial a TLS connection. This only takes effect when you set `transport.tls.disableCustomTLSFirstByte` to false.
+For port multiplexing, wj sends a first byte `0x17` to dial a TLS connection. This only takes effect when you set `transport.tls.disableCustomTLSFirstByte` to false.
 
-To **enforce** `frps` to only accept TLS connections - configure `transport.tls.force = true` in `frps.toml`. **This is optional.**
+To **enforce** `wjs` to only accept TLS connections - configure `transport.tls.force = true` in `wjs.toml`. **This is optional.**
 
-**`frpc` TLS settings:**
+**`wjc` TLS settings:**
 
 ```toml
 transport.tls.enable = true
@@ -730,11 +670,11 @@ transport.tls.keyFile = "certificate.key"
 transport.tls.trustedCaFile = "ca.crt"
 ```
 
-By default, when neither `transport.tls.trustedCaFile` nor `transport.tls.useSystemCa` is set, `frpc` does not verify the server certificate. Set `transport.tls.useSystemCa = true` to verify it using the host's system CAs. If `trustedCaFile` is also set, its CA certificates are added to the system CA pool; setting only `trustedCaFile` trusts only the CAs in that file. CA loading or certificate verification failures cause the connection to fail without falling back to another trust source or skipping verification.
+By default, when neither `transport.tls.trustedCaFile` nor `transport.tls.useSystemCa` is set, `wjc` does not verify the server certificate. Set `transport.tls.useSystemCa = true` to verify it using the host's system CAs. If `trustedCaFile` is also set, its CA certificates are added to the system CA pool; setting only `trustedCaFile` trusts only the CAs in that file. CA loading or certificate verification failures cause the connection to fail without falling back to another trust source or skipping verification.
 
-`useSystemCa` is supported only in `frpc`'s `transport.tls`, and requires `transport.tls.enable = true` unless `transport.protocol = "wss"`. With `wss`, the outer TLS connection is always enabled and verification applies to the TLS endpoint, which may be a reverse proxy. Setting `useSystemCa = true` in `frps`'s `transport.tls` or either process's `webServer.tls` or `metricsServer.tls` is a configuration error.
+`useSystemCa` is supported only in `wjc`'s `transport.tls`, and requires `transport.tls.enable = true` unless `transport.protocol = "wss"`. With `wss`, the outer TLS connection is always enabled and verification applies to the TLS endpoint, which may be a reverse proxy. Setting `useSystemCa = true` in `wjs`'s `transport.tls` or either process's `webServer.tls` or `metricsServer.tls` is a configuration error.
 
-**`frps` TLS settings:**
+**`wjs` TLS settings:**
 
 ```toml
 transport.tls.force = true
@@ -745,7 +685,7 @@ transport.tls.trustedCaFile = "ca.crt"
 
 You will need **a root CA cert** and **at least one SSL/TLS certificate**. It **can** be self-signed or regular (such as Let's Encrypt or another SSL/TLS certificate provider).
 
-If you using `frp` via IP address and not hostname, make sure to set the appropriate IP address in the Subject Alternative Name (SAN) area when generating SSL/TLS Certificates.
+If you using `wj` via IP address and not hostname, make sure to set the appropriate IP address in the Subject Alternative Name (SAN) area when generating SSL/TLS Certificates.
 
 Given an example:
 
@@ -784,7 +724,7 @@ openssl genrsa -out ca.key 2048
 openssl req -x509 -new -nodes -key ca.key -subj "/CN=example.ca.com" -days 5000 -out ca.crt
 ```
 
-* build frps certificates:
+* build wjs certificates:
 ```
 openssl genrsa -out server.key 2048
 
@@ -800,7 +740,7 @@ openssl x509 -req -days 365 -sha256 \
 	-out server.crt
 ```
 
-* build frpc certificates：
+* build wjc certificates：
 ```
 openssl genrsa -out client.key 2048
 openssl req -new -sha256 -key client.key \
@@ -815,19 +755,19 @@ openssl x509 -req -days 365 -sha256 \
 	-out client.crt
 ```
 
-### Hot-Reloading frpc configuration
+### Hot-Reloading wjc configuration
 
 The `webServer` fields are required for enabling HTTP API:
 
 ```toml
-# frpc.toml
+# wjc.toml
 webServer.addr = "127.0.0.1"
 webServer.port = 7400
 ```
 
-Then run command `frpc reload -c ./frpc.toml` and wait for about 10 seconds to let `frpc` create or update or remove proxies.
+Then run command `wjc reload -c ./wjc.toml` and wait for about 10 seconds to let `wjc` create or update or remove proxies.
 
-For unchanged proxies using `https2http` or `https2https`, `frpc reload` also rereads
+For unchanged proxies using `https2http` or `https2https`, `wjc reload` also rereads
 certificate and key files so externally renewed certificates take effect on new
 TLS handshakes without interrupting existing connections. Unchanged file contents
 leave the certificate untouched. If either file cannot be read or the pair is
@@ -846,18 +786,18 @@ entries created via Store API.
 Prefer per-proxy/per-visitor `enabled`, and keep `start` empty unless you explicitly want this
 global allowlist behavior.
 
-You can run command `frpc verify -c ./frpc.toml` before reloading to check if there are config errors.
+You can run command `wjc verify -c ./wjc.toml` before reloading to check if there are config errors.
 
 ### Get proxy status from client
 
-Use `frpc status -c ./frpc.toml` to get status of all proxies. The `webServer` fields are required for enabling HTTP API.
+Use `wjc status -c ./wjc.toml` to get status of all proxies. The `webServer` fields are required for enabling HTTP API.
 
 ### Only allowing certain ports on the server
 
-`allowPorts` in `frps.toml` is used to avoid abuse of ports:
+`allowPorts` in `wjs.toml` is used to avoid abuse of ports:
 
 ```toml
-# frps.toml
+# wjs.toml
 allowPorts = [
   { start = 2000, end = 3000 },
   { single = 3001 },
@@ -868,7 +808,7 @@ allowPorts = [
 
 ### Port Reuse
 
-`vhostHTTPPort` and `vhostHTTPSPort` in frps can use same port with `bindPort`. frps will detect the connection's protocol and handle it correspondingly.
+`vhostHTTPPort` and `vhostHTTPSPort` in wjs can use same port with `bindPort`. wjs will detect the connection's protocol and handle it correspondingly.
 
 What you need to pay attention to is that if you want to configure `vhostHTTPSPort` and `bindPort` to the same port, you need to first set `transport.tls.disableCustomTLSFirstByte` to false.
 
@@ -879,7 +819,7 @@ We would like to try to allow multiple proxies bind a same remote port with diff
 #### For Each Proxy
 
 ```toml
-# frpc.toml
+# wjc.toml
 
 [[proxies]]
 name = "ssh"
@@ -895,12 +835,12 @@ Set `transport.bandwidthLimitMode` to `client` or `server` to limit bandwidth on
 
 ### TCP Stream Multiplexing
 
-frp supports tcp stream multiplexing since v0.10.0 like HTTP2 Multiplexing, in which case all logic connections to the same frpc are multiplexed into the same TCP connection.
+wj supports tcp stream multiplexing since v0.10.0 like HTTP2 Multiplexing, in which case all logic connections to the same wjc are multiplexed into the same TCP connection.
 
-You can disable this feature by modify `frps.toml` and `frpc.toml`:
+You can disable this feature by modify `wjs.toml` and `wjc.toml`:
 
 ```toml
-# frps.toml and frpc.toml, must be same
+# wjs.toml and wjc.toml, must be same
 transport.tcpMux = false
 ```
 
@@ -908,12 +848,12 @@ transport.tcpMux = false
 
 KCP is a fast and reliable protocol that can achieve the transmission effect of a reduction of the average latency by 30% to 40% and reduction of the maximum delay by a factor of three, at the cost of 10% to 20% more bandwidth wasted than TCP.
 
-KCP mode uses UDP as the underlying transport. Using KCP in frp:
+KCP mode uses UDP as the underlying transport. Using KCP in wj:
 
-1. Enable KCP in frps:
+1. Enable KCP in wjs:
 
   ```toml
-  # frps.toml
+  # wjs.toml
   bindPort = 7000
   # Specify a UDP port for KCP.
   kcpBindPort = 7000
@@ -921,12 +861,12 @@ KCP mode uses UDP as the underlying transport. Using KCP in frp:
 
   The `kcpBindPort` number can be the same number as `bindPort`, since `bindPort` field specifies a TCP port.
 
-2. Configure `frpc.toml` to use KCP to connect to frps:
+2. Configure `wjc.toml` to use KCP to connect to wjs:
 
   ```toml
-  # frpc.toml
+  # wjc.toml
   serverAddr = "x.x.x.x"
-  # Same as the 'kcpBindPort' in frps.toml
+  # Same as the 'kcpBindPort' in wjs.toml
   serverPort = 7000
   transport.protocol = "kcp"
   ```
@@ -935,12 +875,12 @@ KCP mode uses UDP as the underlying transport. Using KCP in frp:
 
 QUIC is a new multiplexed transport built on top of UDP.
 
-Using QUIC in frp:
+Using QUIC in wj:
 
-1. Enable QUIC in frps:
+1. Enable QUIC in wjs:
 
   ```toml
-  # frps.toml
+  # wjs.toml
   bindPort = 7000
   # Specify a UDP port for QUIC.
   quicBindPort = 7000
@@ -948,33 +888,33 @@ Using QUIC in frp:
 
   The `quicBindPort` number can be the same number as `bindPort`, since `bindPort` field specifies a TCP port.
 
-2. Configure `frpc.toml` to use QUIC to connect to frps:
+2. Configure `wjc.toml` to use QUIC to connect to wjs:
 
   ```toml
-  # frpc.toml
+  # wjc.toml
   serverAddr = "x.x.x.x"
-  # Same as the 'quicBindPort' in frps.toml
+  # Same as the 'quicBindPort' in wjs.toml
   serverPort = 7000
   transport.protocol = "quic"
   ```
 
 ### Connection Pooling
 
-By default, frps creates a new frpc connection to the backend service upon a user request. With connection pooling, frps keeps a certain number of pre-established connections, reducing the time needed to establish a connection.
+By default, wjs creates a new wjc connection to the backend service upon a user request. With connection pooling, wjs keeps a certain number of pre-established connections, reducing the time needed to establish a connection.
 
 This feature is suitable for a large number of short connections.
 
-1. Configure the limit of pool count each proxy can use in `frps.toml`:
+1. Configure the limit of pool count each proxy can use in `wjs.toml`:
 
   ```toml
-  # frps.toml
+  # wjs.toml
   transport.maxPoolCount = 5
   ```
 
 2. Enable and specify the number of connection pool:
 
   ```toml
-  # frpc.toml
+  # wjc.toml
   transport.poolCount = 1
   ```
 
@@ -985,7 +925,7 @@ Load balancing is supported by `group`.
 This feature is only available for types `tcp`, `http`, `tcpmux` now.
 
 ```toml
-# frpc.toml
+# wjc.toml
 
 [[proxies]]
 name = "test1"
@@ -1021,7 +961,7 @@ Add `healthCheck.type = "tcp"` or `healthCheck.type = "http"` to enable health c
 With health check type **tcp**, the service port will be pinged (TCPing):
 
 ```toml
-# frpc.toml
+# wjc.toml
 
 [[proxies]]
 name = "test1"
@@ -1032,7 +972,7 @@ remotePort = 6000
 healthCheck.type = "tcp"
 # TCPing timeout seconds
 healthCheck.timeoutSeconds = 3
-# If health check failed 3 times in a row, the proxy will be removed from frps
+# If health check failed 3 times in a row, the proxy will be removed from wjs
 healthCheck.maxFailed = 3
 # A health check every 10 seconds
 healthCheck.intervalSeconds = 10
@@ -1041,7 +981,7 @@ healthCheck.intervalSeconds = 10
 With health check type **http**, an HTTP request will be sent to the service and an HTTP 2xx OK response is expected:
 
 ```toml
-# frpc.toml
+# wjc.toml
 
 [[proxies]]
 name = "web"
@@ -1051,7 +991,7 @@ localPort = 80
 customDomains = ["test.example.com"]
 # Enable HTTP health check
 healthCheck.type = "http"
-# frpc will send a GET request to '/status'
+# wjc will send a GET request to '/status'
 # and expect an HTTP 2xx OK response
 healthCheck.path = "/status"
 healthCheck.timeoutSeconds = 3
@@ -1061,12 +1001,12 @@ healthCheck.intervalSeconds = 10
 
 ### Rewriting the HTTP Host Header
 
-By default frp does not modify the tunneled HTTP requests at all as it's a byte-for-byte copy.
+By default wj does not modify the tunneled HTTP requests at all as it's a byte-for-byte copy.
 
-However, speaking of web servers and HTTP requests, your web server might rely on the `Host` HTTP header to determine the website to be accessed. frp can rewrite the `Host` header when forwarding the HTTP requests, with the `hostHeaderRewrite` field:
+However, speaking of web servers and HTTP requests, your web server might rely on the `Host` HTTP header to determine the website to be accessed. wj can rewrite the `Host` header when forwarding the HTTP requests, with the `hostHeaderRewrite` field:
 
 ```toml
-# frpc.toml
+# wjc.toml
 
 [[proxies]]
 name = "web"
@@ -1083,7 +1023,7 @@ The HTTP request will have the `Host` header rewritten to `Host: dev.example.com
 Similar to `Host`, You can override other HTTP request and response headers with proxy type `http`.
 
 ```toml
-# frpc.toml
+# wjc.toml
 
 [[proxies]]
 name = "web"
@@ -1091,11 +1031,11 @@ type = "http"
 localPort = 80
 customDomains = ["test.example.com"]
 hostHeaderRewrite = "dev.example.com"
-requestHeaders.set.x-from-where = "frp"
+requestHeaders.set.x-from-where = "wj"
 responseHeaders.set.foo = "bar"
 ```
 
-In this example, it will set header `x-from-where: frp` in the HTTP request and `foo: bar` in the HTTP response.
+In this example, it will set header `x-from-where: wj` in the HTTP request and `foo: bar` in the HTTP response.
 
 ### Get Real IP
 
@@ -1107,12 +1047,12 @@ You can get user's real IP from HTTP request headers `X-Forwarded-For`.
 
 #### Proxy Protocol
 
-frp supports Proxy Protocol to send user's real IP to local services.
+wj supports Proxy Protocol to send user's real IP to local services.
 
 Here is an example for https service:
 
 ```toml
-# frpc.toml
+# wjc.toml
 
 [[proxies]]
 name = "web"
@@ -1130,12 +1070,12 @@ You can enable Proxy Protocol support in nginx to expose user's real IP in HTTP 
 
 Anyone who can guess your tunnel URL can access your local web server unless you protect it with a password.
 
-This enforces HTTP Basic Auth on all requests with the username and password specified in frpc's configure file.
+This enforces HTTP Basic Auth on all requests with the username and password specified in wjc's configure file.
 
 It can only be enabled when proxy type is http.
 
 ```toml
-# frpc.toml
+# wjc.toml
 
 [[proxies]]
 name = "web"
@@ -1150,17 +1090,17 @@ Visit `http://test.example.com` in the browser and now you are prompted to enter
 
 ### Custom Subdomain Names
 
-It is convenient to use `subdomain` configure for http and https types when many people share one frps server.
+It is convenient to use `subdomain` configure for http and https types when many people share one wjs server.
 
 ```toml
-# frps.toml
-subDomainHost = "frps.com"
+# wjs.toml
+subDomainHost = "wjs.com"
 ```
 
-Resolve `*.frps.com` to the frps server's IP. This is usually called a Wildcard DNS record.
+Resolve `*.wjs.com` to the wjs server's IP. This is usually called a Wildcard DNS record.
 
 ```toml
-# frpc.toml
+# wjc.toml
 
 [[proxies]]
 name = "web"
@@ -1169,18 +1109,18 @@ localPort = 80
 subdomain = "test"
 ```
 
-Now you can visit your web service on `test.frps.com`.
+Now you can visit your web service on `test.wjs.com`.
 
 Note that if `subdomainHost` is not empty, `customDomains` should not be the subdomain of `subdomainHost`.
 
 ### URL Routing
 
-frp supports forwarding HTTP requests to different backend web services by url routing.
+wj supports forwarding HTTP requests to different backend web services by url routing.
 
-`locations` specifies the prefix of URL used for routing. frps first searches for the most specific prefix location given by literal strings regardless of the listed order.
+`locations` specifies the prefix of URL used for routing. wjs first searches for the most specific prefix location given by literal strings regardless of the listed order.
 
 ```toml
-# frpc.toml
+# wjc.toml
 
 [[proxies]]
 name = "web01"
@@ -1201,24 +1141,24 @@ HTTP requests with URL prefix `/news` or `/about` will be forwarded to **web02**
 
 ### TCP Port Multiplexing
 
-frp supports receiving TCP sockets directed to different proxies on a single port on frps, similar to `vhostHTTPPort` and `vhostHTTPSPort`.
+wj supports receiving TCP sockets directed to different proxies on a single port on wjs, similar to `vhostHTTPPort` and `vhostHTTPSPort`.
 
 The only supported TCP port multiplexing method available at the moment is `httpconnect` - HTTP CONNECT tunnel.
 
-When setting `tcpmuxHTTPConnectPort` to anything other than 0 in frps, frps will listen on this port for HTTP CONNECT requests.
+When setting `tcpmuxHTTPConnectPort` to anything other than 0 in wjs, wjs will listen on this port for HTTP CONNECT requests.
 
-The host of the HTTP CONNECT request will be used to match the proxy in frps. Proxy hosts can be configured in frpc by configuring `customDomains` and / or `subdomain` under `tcpmux` proxies, when `multiplexer = "httpconnect"`.
+The host of the HTTP CONNECT request will be used to match the proxy in wjs. Proxy hosts can be configured in wjc by configuring `customDomains` and / or `subdomain` under `tcpmux` proxies, when `multiplexer = "httpconnect"`.
 
 For example:
 
 ```toml
-# frps.toml
+# wjs.toml
 bindPort = 7000
 tcpmuxHTTPConnectPort = 1337
 ```
 
 ```toml
-# frpc.toml
+# wjc.toml
 serverAddr = "x.x.x.x"
 serverPort = 7000
 
@@ -1237,21 +1177,21 @@ customDomains = ["test2"]
 localPort = 8080
 ```
 
-In the above configuration - frps can be contacted on port 1337 with a HTTP CONNECT header such as:
+In the above configuration - wjs can be contacted on port 1337 with a HTTP CONNECT header such as:
 
 ```
 CONNECT test1 HTTP/1.1\r\n\r\n
 ```
 and the connection will be routed to `proxy1`.
 
-### Connecting to frps via PROXY
+### Connecting to wjs via PROXY
 
-frpc can connect to frps through proxy if you set OS environment variable `HTTP_PROXY`, or if `transport.proxyURL` is set in frpc.toml file.
+wjc can connect to wjs through proxy if you set OS environment variable `HTTP_PROXY`, or if `transport.proxyURL` is set in wjc.toml file.
 
 It only works when protocol is tcp.
 
 ```toml
-# frpc.toml
+# wjc.toml
 serverAddr = "x.x.x.x"
 serverPort = 7000
 transport.proxyURL = "http://user:pwd@192.168.1.128:8080"
@@ -1277,14 +1217,14 @@ remotePort = {{ $v.Second }}
 
 ### Client Plugins
 
-frpc only forwards requests to local TCP or UDP ports by default.
+wjc only forwards requests to local TCP or UDP ports by default.
 
 Plugins are used for providing rich features. There are built-in plugins such as `unix_domain_socket`, `http_proxy`, `socks5`, `static_file`, `http2https`, `https2http`, `https2https` and you can see [example usage](#example-usage).
 
 Using plugin **http_proxy**:
 
 ```toml
-# frpc.toml
+# wjc.toml
 
 [[proxies]]
 name = "http_proxy"
@@ -1308,25 +1248,25 @@ Find more plugins in [gofrp/plugin](https://github.com/gofrp/plugin).
 
 *added in v0.53.0*
 
-frp supports listening to an SSH port on the frps side and achieves TCP protocol proxying through the SSH -R protocol, without relying on frpc.
+wj supports listening to an SSH port on the wjs side and achieves TCP protocol proxying through the SSH -R protocol, without relying on wjc.
 
 ```toml
-# frps.toml
+# wjs.toml
 sshTunnelGateway.bindPort = 2200
 ```
 
-When running `./frps -c frps.toml`, a private key file named `.autogen_ssh_key` will be automatically created in the current working directory. This generated private key file will be used by the SSH server in frps.
+When running `./wjs -c wjs.toml`, a private key file named `.autogen_ssh_key` will be automatically created in the current working directory. This generated private key file will be used by the SSH server in wjs.
 
 Executing the command
 
 ```bash
-ssh -R :80:127.0.0.1:8080 v0@{frp address} -p 2200 tcp --proxy_name "test-tcp" --remote_port 9090
+ssh -R :80:127.0.0.1:8080 v0@{wj address} -p 2200 tcp --proxy_name "test-tcp" --remote_port 9090
 ```
 
-sets up a proxy on frps that forwards the local 8080 service to the port 9090.
+sets up a proxy on wjs that forwards the local 8080 service to the port 9090.
 
 ```bash
-frp (via SSH) (Ctrl+C to quit)
+wj (via SSH) (Ctrl+C to quit)
 
 User:
 ProxyName: test-tcp
@@ -1337,7 +1277,7 @@ RemoteAddress: :9090
 This is equivalent to:
 
 ```bash
-frpc tcp --proxy_name "test-tcp" --local_ip 127.0.0.1 --local_port 8080 --remote_port 9090
+wjc tcp --proxy_name "test-tcp" --local_ip 127.0.0.1 --local_port 8080 --remote_port 9090
 ```
 
 Please refer to this [document](/doc/ssh_tunnel_gateway.md) for more information.
@@ -1346,19 +1286,19 @@ Please refer to this [document](/doc/ssh_tunnel_gateway.md) for more information
 
 *Alpha feature added in v0.62.0*
 
-The VirtualNet feature enables frp to create and manage virtual network connections between clients and visitors through a TUN interface. This allows for IP-level routing between machines, extending frp beyond simple port forwarding to support full network connectivity.
+The VirtualNet feature enables wj to create and manage virtual network connections between clients and visitors through a TUN interface. This allows for IP-level routing between machines, extending wj beyond simple port forwarding to support full network connectivity.
 
 For detailed information about configuration and usage, please refer to the [VirtualNet documentation](/doc/virtual_net.md).
 
 ## Feature Gates
 
-frp supports feature gates to enable or disable experimental features. This allows users to try out new features before they're considered stable.
+wj supports feature gates to enable or disable experimental features. This allows users to try out new features before they're considered stable.
 
 ### Available Feature Gates
 
 | Name | Stage | Default | Description |
 |------|-------|---------|-------------|
-| VirtualNet | ALPHA | false | Virtual network capabilities for frp |
+| VirtualNet | ALPHA | false | Virtual network capabilities for wj |
 
 ### Enabling Feature Gates
 
@@ -1375,32 +1315,7 @@ Features typically go through three stages:
 2. **BETA**: May be enabled by default, more stable but still evolving
 3. **GA (Generally Available)**: Enabled by default, ready for production use
 
-## Related Projects
-
-* [gofrp/plugin](https://github.com/gofrp/plugin) - A repository for frp plugins that contains a variety of plugins implemented based on the frp extension mechanism, meeting the customization needs of different scenarios.
-* [gofrp/tiny-frpc](https://github.com/gofrp/tiny-frpc) - A lightweight version of the frp client (around 3.5MB at minimum) implemented using the ssh protocol, supporting some of the most commonly used features, suitable for devices with limited resources.
-
 ## Contributing
 
-Interested in getting involved? We would like to help you!
-
-* Take a look at our [issues list](https://github.com/fatedier/frp/issues) and consider sending a Pull Request to **dev branch**.
-* If you want to add a new feature, please create an issue first to describe the new feature, as well as the implementation approach. Once a proposal is accepted, create an implementation of the new features and submit it as a pull request.
-* Sorry for my poor English. Improvements for this document are welcome, even some typo fixes.
-* If you have great ideas, send an email to fatedier@gmail.com.
-
-**Note: We prefer you to give your advise in [issues](https://github.com/fatedier/frp/issues), so others with a same question can search it quickly and we don't need to answer them repeatedly.**
-
-## Donation
-
-If frp helps you a lot, you can support us by:
-
-### GitHub Sponsors
-
-Support us by [Github Sponsors](https://github.com/sponsors/fatedier).
-
-You can have your company's logo placed on README file of this project.
-
-### PayPal
-
-Donate money by [PayPal](https://www.paypal.me/fatedier) to my account **fatedier@gmail.com**.
+Run `make test` and exercise both ends of changed protocols. Include reproduction
+steps and the versions used in your pull request. See [AGENTS.md](AGENTS.md).

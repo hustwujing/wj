@@ -1,4 +1,4 @@
-// Copyright 2026 The frp Authors
+// Copyright 2026 The wj Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -20,7 +20,7 @@ import (
 
 	clocktesting "k8s.io/utils/clock/testing"
 
-	"github.com/fatedier/frp/pkg/proto/wire"
+	"github.com/hustwujing/wj/pkg/proto/wire"
 )
 
 func TestClientRegistryRegisterStoresWireProtocol(t *testing.T) {

@@ -1,4 +1,4 @@
-// Copyright 2026 The frp Authors
+// Copyright 2026 The wj Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -20,10 +20,10 @@ import (
 
 	"github.com/onsi/ginkgo/v2"
 
-	"github.com/fatedier/frp/test/e2e/framework"
-	"github.com/fatedier/frp/test/e2e/framework/consts"
-	"github.com/fatedier/frp/test/e2e/mock/server/oidcserver"
-	"github.com/fatedier/frp/test/e2e/pkg/port"
+	"github.com/hustwujing/wj/test/e2e/framework"
+	"github.com/hustwujing/wj/test/e2e/framework/consts"
+	"github.com/hustwujing/wj/test/e2e/mock/server/oidcserver"
+	"github.com/hustwujing/wj/test/e2e/pkg/port"
 )
 
 var _ = ginkgo.Describe("[Feature: OIDC]", func() {
@@ -38,7 +38,7 @@ var _ = ginkgo.Describe("[Feature: OIDC]", func() {
 		serverConf := consts.DefaultServerConfig + fmt.Sprintf(`
 auth.method = "oidc"
 auth.oidc.issuer = "%s"
-auth.oidc.audience = "frps"
+auth.oidc.audience = "wjs"
 `, oidcSrv.Issuer())
 
 		clientConf := consts.DefaultClientConfig + fmt.Sprintf(`
@@ -72,7 +72,7 @@ log.level = "trace"
 auth.method = "oidc"
 auth.additionalScopes = ["HeartBeats"]
 auth.oidc.issuer = "%s"
-auth.oidc.audience = "frps"
+auth.oidc.audience = "wjs"
 `, serverPort, oidcSrv.Issuer())
 
 		clientConf := fmt.Sprintf(`
@@ -97,9 +97,9 @@ remotePort = %d
 		serverConfigPath := f.GenerateConfigFile(serverConf)
 		clientConfigPath := f.GenerateConfigFile(clientConf)
 
-		_, _, err := f.RunFrps("-c", serverConfigPath)
+		_, _, err := f.RunWjs("-c", serverConfigPath)
 		framework.ExpectNoError(err)
-		clientProcess, _, err := f.RunFrpc("-c", clientConfigPath)
+		clientProcess, _, err := f.RunWjc("-c", clientConfigPath)
 		framework.ExpectNoError(err)
 
 		// Wait for several authenticated heartbeat cycles instead of a fixed sleep.
@@ -122,7 +122,7 @@ remotePort = %d
 		serverConf := consts.DefaultServerConfig + fmt.Sprintf(`
 auth.method = "oidc"
 auth.oidc.issuer = "%s"
-auth.oidc.audience = "frps"
+auth.oidc.audience = "wjs"
 `, oidcSrv.Issuer())
 
 		clientConf := consts.DefaultClientConfig + fmt.Sprintf(`
@@ -170,7 +170,7 @@ remotePort = {{ .%s }}
 		serverConf := consts.DefaultServerConfig + fmt.Sprintf(`
 auth.method = "oidc"
 auth.oidc.issuer = "%s"
-auth.oidc.audience = "frps"
+auth.oidc.audience = "wjs"
 `, oidcSrv.Issuer())
 
 		clientConf := consts.DefaultClientConfig + fmt.Sprintf(`

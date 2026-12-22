@@ -11,9 +11,9 @@ import (
 
 	"github.com/onsi/ginkgo/v2"
 
-	"github.com/fatedier/frp/test/e2e/mock/server"
-	"github.com/fatedier/frp/test/e2e/pkg/port"
-	"github.com/fatedier/frp/test/e2e/pkg/process"
+	"github.com/hustwujing/wj/test/e2e/mock/server"
+	"github.com/hustwujing/wj/test/e2e/pkg/port"
+	"github.com/hustwujing/wj/test/e2e/pkg/process"
 )
 
 type Options struct {
@@ -82,7 +82,7 @@ func NewFramework(opt Options) *Framework {
 func (f *Framework) BeforeEach() {
 	f.beforeEachStarted = true
 
-	dir, err := os.MkdirTemp(os.TempDir(), "frp-e2e-test-*")
+	dir, err := os.MkdirTemp(os.TempDir(), "wj-e2e-test-*")
 	ExpectNoError(err)
 	f.TempDirectory = dir
 
@@ -208,7 +208,7 @@ func (f *Framework) RenderTemplates(templates []string) (outs []string, ports ma
 	}
 
 	for _, t := range templates {
-		tmpl, err := template.New("frp-e2e").Parse(t)
+		tmpl, err := template.New("wj-e2e").Parse(t)
 		if err != nil {
 			return nil, nil, err
 		}

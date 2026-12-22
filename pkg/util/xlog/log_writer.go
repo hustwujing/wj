@@ -1,4 +1,4 @@
-// Copyright 2025 The frp Authors
+// Copyright 2025 The wj Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -16,7 +16,7 @@ package xlog
 
 import "strings"
 
-// LogWriter forwards writes to frp's logger at configurable level.
+// LogWriter forwards writes to wj's logger at configurable level.
 // It is safe for concurrent use as long as the underlying Logger is thread-safe.
 type LogWriter struct {
 	logFunc func(string)

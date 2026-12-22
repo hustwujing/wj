@@ -1,4 +1,4 @@
-// Copyright 2023 The frp Authors
+// Copyright 2023 The wj Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -19,7 +19,7 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/fatedier/frp/pkg/util/util"
+	"github.com/hustwujing/wj/pkg/util/util"
 )
 
 type ClientConfig struct {
@@ -37,7 +37,7 @@ type ClientCommonConfig struct {
 	// clients. If this value is not "", proxy names will automatically be
 	// changed to "{user}.{proxy_name}".
 	User string `json:"user,omitempty"`
-	// ClientID uniquely identifies this frpc instance.
+	// ClientID uniquely identifies this wjc instance.
 	ClientID string `json:"clientID,omitempty"`
 
 	// ServerAddr specifies the address of the server to connect to. By
@@ -48,7 +48,7 @@ type ClientCommonConfig struct {
 	ServerPort int `json:"serverPort,omitempty"`
 	// STUN server to help penetrate NAT hole.
 	NatHoleSTUNServer string `json:"natHoleStunServer,omitempty"`
-	// DNSServer specifies a DNS server address for FRPC to use. If this value
+	// DNSServer specifies a DNS server address for WJC to use. If this value
 	// is "", the default DNS will be used.
 	DNSServer string `json:"dnsServer,omitempty"`
 	// LoginFailExit controls whether or not the client should exit after a
@@ -106,12 +106,12 @@ type ClientTransportConfig struct {
 	// Valid values are "tcp", "kcp", "quic", "websocket" and "wss". By default, this value
 	// is "tcp".
 	Protocol string `json:"protocol,omitempty"`
-	// WireProtocol specifies the frpc/frps internal wire protocol version.
+	// WireProtocol specifies the wjc/wjs internal wire protocol version.
 	// Valid values are "v1" and "v2". By default, this value is "v1".
 	WireProtocol string `json:"wireProtocol,omitempty"`
 	// The maximum amount of time a dial to server will wait for a connect to complete.
 	DialServerTimeout int64 `json:"dialServerTimeout,omitempty"`
-	// DialServerKeepAlive specifies the interval between keep-alive probes for an active network connection between frpc and frps.
+	// DialServerKeepAlive specifies the interval between keep-alive probes for an active network connection between wjc and wjs.
 	// If negative, keep-alive probes are disabled.
 	DialServerKeepAlive int64 `json:"dialServerKeepalive,omitempty"`
 	// ConnectServerLocalIP specifies the address of the client bind when it connect to server.
@@ -173,7 +173,7 @@ type TLSClientConfig struct {
 	// client will load the supplied tls configuration.
 	// Since v0.50.0, the default value has been changed to true, and tls is enabled by default.
 	Enable *bool `json:"enable,omitempty"`
-	// If DisableCustomTLSFirstByte is set to false, frpc will establish a connection with frps using the
+	// If DisableCustomTLSFirstByte is set to false, wjc will establish a connection with wjs using the
 	// first custom byte when tls is enabled.
 	// Since v0.50.0, the default value has been changed to true, and the first custom byte is disabled by default.
 	DisableCustomTLSFirstByte *bool `json:"disableCustomTLSFirstByte,omitempty"`
@@ -188,7 +188,7 @@ func (c *TLSClientConfig) Complete() {
 
 type AuthClientConfig struct {
 	// Method specifies what authentication method to use to
-	// authenticate frpc with frps. If "token" is specified - token will be
+	// authenticate wjc with wjs. If "token" is specified - token will be
 	// read into login message. If "oidc" is specified - OIDC (Open ID Connect)
 	// token will be issued using OIDC settings. By default, this value is "token".
 	Method AuthMethod `json:"method,omitempty"`

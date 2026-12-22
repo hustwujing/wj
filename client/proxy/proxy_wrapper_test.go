@@ -1,4 +1,4 @@
-//go:build !frps
+//go:build !wjs
 
 package proxy
 
@@ -11,8 +11,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/fatedier/frp/pkg/msg"
-	"github.com/fatedier/frp/pkg/util/xlog"
+	"github.com/hustwujing/wj/pkg/msg"
+	"github.com/hustwujing/wj/pkg/util/xlog"
 )
 
 type closingWorkProxy struct {

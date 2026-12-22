@@ -1,4 +1,4 @@
-// Copyright 2026 The frp Authors
+// Copyright 2026 The wj Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -22,7 +22,7 @@ import (
 
 // Annotation keys follow the Kubernetes "qualified name" (label key) format.
 // The constants below mirror k8s.io/apimachinery/pkg/util/validation's
-// qualified-name validation (v0.28.8 semantics and messages) so that frp does
+// qualified-name validation (v0.28.8 semantics and messages) so that wj does
 // not need to import that package; newer versions of the package link klog.
 const (
 	qualifiedNameCharFmt    = "[A-Za-z0-9]"
@@ -44,11 +44,11 @@ var (
 )
 
 // IsQualifiedName reports whether value is a valid Kubernetes qualified name
-// (label key), the format used by frp for proxy annotation keys. If value is
+// (label key), the format used by wj for proxy annotation keys. If value is
 // invalid, it returns one message per violation; an empty result means valid.
 //
 // The function does not normalize case: callers that accept case-insensitive
-// keys must lowercase value themselves (frp's annotation validation passes
+// keys must lowercase value themselves (wj's annotation validation passes
 // strings.ToLower(key)).
 func IsQualifiedName(value string) []string {
 	var errs []string

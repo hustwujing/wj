@@ -13,7 +13,7 @@ import (
 var ErrWebsocketListenerClosed = errors.New("websocket listener closed")
 
 const (
-	FrpWebsocketPath = "/~!frp"
+	WjWebsocketPath = "/~!frp"
 )
 
 type WebsocketListener struct {
@@ -36,7 +36,7 @@ func NewWebsocketListener(ln net.Listener) (wl *WebsocketListener) {
 	}
 
 	muxer := http.NewServeMux()
-	muxer.Handle(FrpWebsocketPath, websocket.Handler(func(c *websocket.Conn) {
+	muxer.Handle(WjWebsocketPath, websocket.Handler(func(c *websocket.Conn) {
 		// The tunnel payload is a raw byte stream (yamux), not UTF-8 text.
 		// Send it as binary frames; otherwise RFC 6455-compliant intermediaries
 		// (e.g. API gateways/reverse proxies) UTF-8-validate the default text

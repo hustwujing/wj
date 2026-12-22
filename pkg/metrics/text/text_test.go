@@ -1,4 +1,4 @@
-// Copyright 2026 The frp Authors
+// Copyright 2026 The wj Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -28,7 +28,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// gather returns what frpc would serve.
+// gather returns what wjc would serve.
 func gather(t *testing.T) string {
 	t.Helper()
 	reg := NewRegistry()
@@ -78,12 +78,12 @@ func TestMatchesClientGolang(t *testing.T) {
 	require.Greater(t, checked, 20, "comparison covered too few families")
 }
 
-// TestNoBusinessMetrics pins what frpc must not expose: no frp_ business metrics,
+// TestNoBusinessMetrics pins what wjc must not expose: no wj_ business metrics,
 // none of the handler instrumentation client_golang adds, and no process_
-// families. frpc reports Go runtime metrics only, on every platform.
+// families. wjc reports Go runtime metrics only, on every platform.
 func TestNoBusinessMetrics(t *testing.T) {
 	body := gather(t)
-	require.NotContains(t, body, "frp_")
+	require.NotContains(t, body, "wj_")
 	require.NotContains(t, body, "promhttp_")
 	require.NotContains(t, body, "process_")
 }

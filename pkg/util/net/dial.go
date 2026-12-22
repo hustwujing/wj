@@ -12,7 +12,7 @@ import (
 func DialHookCustomTLSHeadByte(enableTLS bool, disableCustomTLSHeadByte bool) libnet.AfterHookFunc {
 	return func(ctx context.Context, c net.Conn, addr string) (context.Context, net.Conn, error) {
 		if enableTLS && !disableCustomTLSHeadByte {
-			_, err := c.Write([]byte{byte(FRPTLSHeadByte)})
+			_, err := c.Write([]byte{byte(WJTLSHeadByte)})
 			if err != nil {
 				return nil, nil, err
 			}
@@ -29,7 +29,7 @@ func DialHookWebsocket(protocol string, host string) libnet.AfterHookFunc {
 		if host == "" {
 			host = addr
 		}
-		addr = protocol + "://" + host + FrpWebsocketPath
+		addr = protocol + "://" + host + WjWebsocketPath
 		uri, err := url.Parse(addr)
 		if err != nil {
 			return nil, nil, err

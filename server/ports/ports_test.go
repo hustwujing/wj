@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 	clocktesting "k8s.io/utils/clock/testing"
 
-	"github.com/fatedier/frp/pkg/config/types"
+	"github.com/hustwujing/wj/pkg/config/types"
 )
 
 func TestManagerUsesClockForPortTimestamps(t *testing.T) {

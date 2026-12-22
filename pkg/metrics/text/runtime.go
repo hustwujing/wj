@@ -1,4 +1,4 @@
-// Copyright 2026 The frp Authors
+// Copyright 2026 The wj Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -224,7 +224,7 @@ type memorySamples struct {
 	index   map[string]int
 }
 
-// memStatsSnapshot takes the Go memory statistics frpc reports. It reads the
+// memStatsSnapshot takes the Go memory statistics wjc reports. It reads the
 // runtime/metrics package instead of calling runtime.ReadMemStats, which stops
 // the world on every call, and memStatsFromRM maps the samples onto the old
 // field names.

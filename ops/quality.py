@@ -1,5 +1,6 @@
 """VPS counters only. Keep peer identities and request data out of metrics."""
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -15,7 +16,7 @@ def counters():
 
 def run():
     current = counters()
-    state = pathlib.Path('/var/lib/frp-quality/counters.json')
+    state = pathlib.Path('/var/lib/wj-quality/counters.json')
     previous = json.loads(state.read_text()) if state.exists() else current
     tmp = state.with_suffix('.tmp')
     tmp.write_text(json.dumps(current))
@@ -28,13 +29,13 @@ def run():
             item = ports.setdefault(port,dict(connections=0,send_queue=0))
             item['connections'] += 1
             item['send_queue'] += int(fields[1])
-    tc = subprocess.check_output(['/root/frp-qos/usr/sbin/tc','-s','qdisc','show','dev','eth0'],
-                                 env={'LD_LIBRARY_PATH':'/root/frp-qos/usr/lib64'},universal_newlines=True)
+    tc = subprocess.check_output(['/root/wj-qos/usr/sbin/tc','-s','qdisc','show','dev','eth0'],
+                                 env={'LD_LIBRARY_PATH':'/root/wj-qos/usr/lib64'},universal_newlines=True)
     print(json.dumps(dict(delta={k:max(0,v-previous[k]) for k,v in current.items()},
                           ports=ports, shaped='tbf 71:' in tc,
                           drops_total=re.findall(r'dropped (\d+)',tc)[:1])))
     if '7000' not in ports:
-        for unit in ('frps','frp-egress'):
+        for unit in ('wjs',os.environ.get('WJ_EGRESS_UNIT','wj-egress')):
             result = subprocess.run(['systemctl','is-failed','--quiet',unit])
             if result.returncode == 0:
                 subprocess.run(['systemctl','start',unit],check=True)

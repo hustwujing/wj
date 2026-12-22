@@ -1,4 +1,4 @@
-// Copyright 2026 The frp Authors
+// Copyright 2026 The wj Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -21,7 +21,7 @@ import (
 	goliblog "github.com/fatedier/golib/log"
 	"github.com/stretchr/testify/require"
 
-	frplog "github.com/fatedier/frp/pkg/util/log"
+	wjlog "github.com/hustwujing/wj/pkg/util/log"
 )
 
 func TestPrefixIsNotPartOfFormatString(t *testing.T) {
@@ -63,14 +63,14 @@ func captureLogs(t *testing.T) *bytes.Buffer {
 	t.Helper()
 
 	output := bytes.NewBuffer(nil)
-	oldLogger := frplog.Logger
-	frplog.Logger = goliblog.New(
+	oldLogger := wjlog.Logger
+	wjlog.Logger = goliblog.New(
 		goliblog.WithOutput(output),
 		goliblog.WithLevel(goliblog.TraceLevel),
 		goliblog.WithCaller(false),
 	)
 	t.Cleanup(func() {
-		frplog.Logger = oldLogger
+		wjlog.Logger = oldLogger
 	})
 	return output
 }

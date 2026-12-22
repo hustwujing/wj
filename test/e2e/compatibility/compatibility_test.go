@@ -15,18 +15,18 @@ import (
 	"github.com/onsi/ginkgo/v2"
 	"github.com/onsi/gomega"
 
-	"github.com/fatedier/frp/pkg/util/log"
-	"github.com/fatedier/frp/test/e2e/framework"
-	"github.com/fatedier/frp/test/e2e/framework/consts"
-	"github.com/fatedier/frp/test/e2e/pkg/port"
-	"github.com/fatedier/frp/test/e2e/pkg/process"
+	"github.com/hustwujing/wj/pkg/util/log"
+	"github.com/hustwujing/wj/test/e2e/framework"
+	"github.com/hustwujing/wj/test/e2e/framework/consts"
+	"github.com/hustwujing/wj/test/e2e/pkg/port"
+	"github.com/hustwujing/wj/test/e2e/pkg/process"
 )
 
 type compatTestContext struct {
-	CurrentFRPSPath   string
-	CurrentFRPCPath   string
-	BaselineFRPSPath  string
-	BaselineFRPCPath  string
+	CurrentWJSPath    string
+	CurrentWJCPath    string
+	BaselineWJSPath   string
+	BaselineWJCPath   string
 	BaselineVersion   string
 	LogLevel          string
 	Debug             bool
@@ -36,22 +36,22 @@ type compatTestContext struct {
 var compatCtx compatTestContext
 
 func registerFlags(flags *flag.FlagSet) {
-	flags.StringVar(&compatCtx.CurrentFRPSPath, "current-frps-path", "../../bin/frps", "The current frps binary to use.")
-	flags.StringVar(&compatCtx.CurrentFRPCPath, "current-frpc-path", "../../bin/frpc", "The current frpc binary to use.")
-	flags.StringVar(&compatCtx.BaselineFRPSPath, "baseline-frps-path", "", "The baseline frps binary to use.")
-	flags.StringVar(&compatCtx.BaselineFRPCPath, "baseline-frpc-path", "", "The baseline frpc binary to use.")
+	flags.StringVar(&compatCtx.CurrentWJSPath, "current-wjs-path", "../../bin/wjs", "The current wjs binary to use.")
+	flags.StringVar(&compatCtx.CurrentWJCPath, "current-wjc-path", "../../bin/wjc", "The current wjc binary to use.")
+	flags.StringVar(&compatCtx.BaselineWJSPath, "baseline-wjs-path", "", "The baseline wjs binary to use.")
+	flags.StringVar(&compatCtx.BaselineWJCPath, "baseline-wjc-path", "", "The baseline wjc binary to use.")
 	flags.StringVar(&compatCtx.BaselineVersion, "baseline-version", "custom", "The baseline version label for reporting.")
 	flags.StringVar(&compatCtx.LogLevel, "log-level", "debug", "Log level.")
 	flags.BoolVar(&compatCtx.Debug, "debug", false, "Enable debug mode to print detailed info.")
-	flags.BoolVar(&compatCtx.RunCurrentCurrent, "run-current-current", true, "Run current frps/current frpc sanity checks.")
+	flags.BoolVar(&compatCtx.RunCurrentCurrent, "run-current-current", true, "Run current wjs/current wjc sanity checks.")
 }
 
 func validateCompatContext(t *compatTestContext) error {
 	paths := map[string]string{
-		"current-frps-path":  t.CurrentFRPSPath,
-		"current-frpc-path":  t.CurrentFRPCPath,
-		"baseline-frps-path": t.BaselineFRPSPath,
-		"baseline-frpc-path": t.BaselineFRPCPath,
+		"current-wjs-path":  t.CurrentWJSPath,
+		"current-wjc-path":  t.CurrentWJCPath,
+		"baseline-wjs-path": t.BaselineWJSPath,
+		"baseline-wjc-path": t.BaselineWJCPath,
 	}
 	for name, path := range paths {
 		if path == "" {
@@ -85,13 +85,13 @@ func TestCompatibilityE2E(t *testing.T) {
 	suiteConfig, reporterConfig := ginkgo.GinkgoConfiguration()
 	suiteConfig.EmitSpecProgress = true
 	suiteConfig.RandomizeAllSpecs = true
-	ginkgo.RunSpecs(t, "frp compatibility e2e suite", suiteConfig, reporterConfig)
+	ginkgo.RunSpecs(t, "wj compatibility e2e suite", suiteConfig, reporterConfig)
 }
 
 var _ = ginkgo.Describe("[Compatibility: WireProtocol]", func() {
 	f := framework.NewDefaultFramework()
 
-	ginkgo.It("current frps and current frpc support v1 and v2", func() {
+	ginkgo.It("current wjs and current wjc support v1 and v2", func() {
 		if !compatCtx.RunCurrentCurrent {
 			ginkgo.Skip("current/current sanity checks already ran")
 		}
@@ -114,8 +114,8 @@ transport.wireProtocol = "v2"
 `)
 
 		f.RunProcessesWithBinaries(
-			compatCtx.CurrentFRPSPath,
-			compatCtx.CurrentFRPCPath,
+			compatCtx.CurrentWJSPath,
+			compatCtx.CurrentWJCPath,
 			serverConf,
 			[]string{v1ClientConf, v2ClientConf},
 		)
@@ -126,18 +126,18 @@ transport.wireProtocol = "v2"
 		expectClientWireProtocol(webPort, "compat-current-v2", "v2")
 	})
 
-	ginkgo.It("current frps accepts baseline frpc using v1", func() {
+	ginkgo.It("current wjs accepts baseline wjc using v1", func() {
 		webPort := f.AllocPort()
 		serverConf := consts.DefaultServerConfig + fmt.Sprintf(`
 webServer.port = %d
 `, webPort)
 
-		portName := port.GenName("CompatBaselineFRPC")
+		portName := port.GenName("CompatBaselineWJC")
 		clientConf := tcpClientConfig("tcp", portName, "")
 
 		f.RunProcessesWithBinaries(
-			compatCtx.CurrentFRPSPath,
-			compatCtx.BaselineFRPCPath,
+			compatCtx.CurrentWJSPath,
+			compatCtx.BaselineWJCPath,
 			serverConf,
 			[]string{clientConf},
 		)
@@ -146,13 +146,13 @@ webServer.port = %d
 		expectSingleClientWireProtocol(webPort, "v1")
 	})
 
-	ginkgo.It("baseline frps accepts current frpc defaulting to v1", func() {
-		portName := port.GenName("CompatBaselineFRPS")
+	ginkgo.It("baseline wjs accepts current wjc defaulting to v1", func() {
+		portName := port.GenName("CompatBaselineWJS")
 		clientConf := tcpClientConfig("tcp", portName, "")
 
 		f.RunProcessesWithBinaries(
-			compatCtx.BaselineFRPSPath,
-			compatCtx.CurrentFRPCPath,
+			compatCtx.BaselineWJSPath,
+			compatCtx.CurrentWJCPath,
 			consts.DefaultServerConfig,
 			[]string{clientConf},
 		)
@@ -160,21 +160,21 @@ webServer.port = %d
 		framework.NewRequestExpect(f).PortName(portName).Ensure()
 	})
 
-	ginkgo.It("baseline frps handles current frpc forced to v2 according to baseline support", func() {
-		portName := port.GenName("CompatBaselineFRPSForcedV2")
+	ginkgo.It("baseline wjs handles current wjc forced to v2 according to baseline support", func() {
+		portName := port.GenName("CompatBaselineWJSForcedV2")
 		clientConf := tcpClientConfig("tcp", portName, `
 transport.wireProtocol = "v2"
 `)
 
 		_, clientProcesses := f.RunProcessesWithBinaries(
-			compatCtx.BaselineFRPSPath,
-			compatCtx.CurrentFRPCPath,
+			compatCtx.BaselineWJSPath,
+			compatCtx.CurrentWJCPath,
 			consts.DefaultServerConfig,
 			[]string{clientConf},
 		)
 
-		// frp v0.69.0 added control connection wireProtocol v2 support, so
-		// baseline frps v0.69.0 and newer should accept a current frpc forced
+		// wj v0.69.0 added control connection wireProtocol v2 support, so
+		// baseline wjs v0.69.0 and newer should accept a current wjc forced
 		// to v2. Older known baselines still must reject the unsupported protocol.
 		// For custom baselines, the version is unknown and the binary may be either
 		// side of the support boundary, so this versioned expectation is skipped.
@@ -195,22 +195,22 @@ transport.wireProtocol = "v2"
 var _ = ginkgo.Describe("[Compatibility: UDPDefault]", func() {
 	f := framework.NewDefaultFramework()
 
-	ginkgo.It("current frps exchanges UDP with baseline frpc using the default wire protocol", func() {
-		portName := port.GenName("CompatDefaultUDPBaselineFRPC")
+	ginkgo.It("current wjs exchanges UDP with baseline wjc using the default wire protocol", func() {
+		portName := port.GenName("CompatDefaultUDPBaselineWJC")
 		f.RunProcessesWithBinaries(
-			compatCtx.CurrentFRPSPath,
-			compatCtx.BaselineFRPCPath,
+			compatCtx.CurrentWJSPath,
+			compatCtx.BaselineWJCPath,
 			consts.DefaultServerConfig,
 			[]string{udpClientConfig(portName, "")},
 		)
 		framework.NewRequestExpect(f).Protocol("udp").PortName(portName).Ensure()
 	})
 
-	ginkgo.It("baseline frps exchanges UDP with current frpc defaulting to v1", func() {
-		portName := port.GenName("CompatDefaultUDPBaselineFRPS")
+	ginkgo.It("baseline wjs exchanges UDP with current wjc defaulting to v1", func() {
+		portName := port.GenName("CompatDefaultUDPBaselineWJS")
 		f.RunProcessesWithBinaries(
-			compatCtx.BaselineFRPSPath,
-			compatCtx.CurrentFRPCPath,
+			compatCtx.BaselineWJSPath,
+			compatCtx.CurrentWJCPath,
 			consts.DefaultServerConfig,
 			[]string{udpClientConfig(portName, "")},
 		)
@@ -235,24 +235,24 @@ var _ = ginkgo.Describe("[Compatibility: UDPWireV2]", func() {
 	})
 
 	// The negotiated payload codec may be JSON or binary-v1; both use v2 framing.
-	ginkgo.It("current frps exchanges v2-framed UDP with baseline frpc", func() {
-		portName := port.GenName("CompatV2UDPBaselineFRPC")
+	ginkgo.It("current wjs exchanges v2-framed UDP with baseline wjc", func() {
+		portName := port.GenName("CompatV2UDPBaselineWJC")
 		clientConf := udpClientConfig(portName, `transport.wireProtocol = "v2"`)
 		f.RunProcessesWithBinaries(
-			compatCtx.CurrentFRPSPath,
-			compatCtx.BaselineFRPCPath,
+			compatCtx.CurrentWJSPath,
+			compatCtx.BaselineWJCPath,
 			consts.DefaultServerConfig,
 			[]string{clientConf},
 		)
 		framework.NewRequestExpect(f).Protocol("udp").PortName(portName).Ensure()
 	})
 
-	ginkgo.It("current frpc exchanges v2-framed UDP with baseline frps", func() {
-		portName := port.GenName("CompatV2UDPBaselineFRPS")
+	ginkgo.It("current wjc exchanges v2-framed UDP with baseline wjs", func() {
+		portName := port.GenName("CompatV2UDPBaselineWJS")
 		clientConf := udpClientConfig(portName, `transport.wireProtocol = "v2"`)
 		f.RunProcessesWithBinaries(
-			compatCtx.BaselineFRPSPath,
-			compatCtx.CurrentFRPCPath,
+			compatCtx.BaselineWJSPath,
+			compatCtx.CurrentWJCPath,
 			consts.DefaultServerConfig,
 			[]string{clientConf},
 		)

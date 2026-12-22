@@ -1,4 +1,4 @@
-// Copyright 2026 The frp Authors
+// Copyright 2026 The wj Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-//go:build !frps
+//go:build !wjs
 
 package client
 
@@ -36,14 +36,14 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/fatedier/frp/client/proxy"
-	"github.com/fatedier/frp/client/visitor"
-	"github.com/fatedier/frp/pkg/config"
-	"github.com/fatedier/frp/pkg/config/source"
-	v1 "github.com/fatedier/frp/pkg/config/v1"
-	"github.com/fatedier/frp/pkg/msg"
-	"github.com/fatedier/frp/pkg/policy/security"
-	"github.com/fatedier/frp/pkg/transport"
+	"github.com/hustwujing/wj/client/proxy"
+	"github.com/hustwujing/wj/client/visitor"
+	"github.com/hustwujing/wj/pkg/config"
+	"github.com/hustwujing/wj/pkg/config/source"
+	v1 "github.com/hustwujing/wj/pkg/config/v1"
+	"github.com/hustwujing/wj/pkg/msg"
+	"github.com/hustwujing/wj/pkg/policy/security"
+	"github.com/hustwujing/wj/pkg/transport"
 )
 
 type certificateReloadSender struct{ started chan string }
@@ -73,7 +73,7 @@ func TestFileReloadCertificatesAndStoreMutations(t *testing.T) {
 			dir := t.TempDir()
 			crtPath, keyPath := filepath.Join(dir, "tls.crt"), filepath.Join(dir, "tls.key")
 			original := writeReloadCertificate(t, crtPath, keyPath)
-			configPath := filepath.Join(dir, "frpc.toml")
+			configPath := filepath.Join(dir, "wjc.toml")
 			content := fmt.Sprintf(`[[proxies]]
 name = "https"
 type = "tcp"
@@ -210,7 +210,7 @@ func TestFileReloadCertificatesDuringControlHandoff(t *testing.T) {
 			dir := t.TempDir()
 			crtPath, keyPath := filepath.Join(dir, "tls.crt"), filepath.Join(dir, "tls.key")
 			original := writeReloadCertificate(t, crtPath, keyPath)
-			configPath := filepath.Join(dir, "frpc.toml")
+			configPath := filepath.Join(dir, "wjc.toml")
 			require.NoError(t, os.WriteFile(configPath, fmt.Appendf(nil, `[[proxies]]
 name = "https"
 type = "tcp"

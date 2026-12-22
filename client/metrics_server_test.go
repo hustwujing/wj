@@ -1,4 +1,4 @@
-// Copyright 2026 The frp Authors
+// Copyright 2026 The wj Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -26,8 +26,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/fatedier/frp/pkg/config/source"
-	v1 "github.com/fatedier/frp/pkg/config/v1"
+	"github.com/hustwujing/wj/pkg/config/source"
+	v1 "github.com/hustwujing/wj/pkg/config/v1"
 )
 
 func TestNewServiceReleasesWebServerOnMetricsServerFailure(t *testing.T) {
@@ -88,7 +88,7 @@ func TestServiceMetricsServerLifecycle(t *testing.T) {
 	require.Equal(t, http.StatusOK, resp.StatusCode)
 	require.NoError(t, resp.Body.Close())
 
-	// frpc serves Go runtime metrics only, and no credentials are configured
+	// wjc serves Go runtime metrics only, and no credentials are configured
 	// here, so this endpoint is reachable without authentication.
 	resp, err = client.Get("http://" + address + "/metrics")
 	require.NoError(t, err)
@@ -97,5 +97,5 @@ func TestServiceMetricsServerLifecycle(t *testing.T) {
 	require.NoError(t, err)
 	require.NoError(t, resp.Body.Close())
 	require.Contains(t, string(body), "go_goroutines")
-	require.NotContains(t, string(body), "frp_")
+	require.NotContains(t, string(body), "wj_")
 }

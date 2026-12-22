@@ -1,0 +1,9 @@
+WJ (wjc and wjs)
+Modified and maintained by hustwujing.
+https://github.com/hustwujing/wj
+
+This distribution is derived from frp, copyright fatedier and contributors.
+https://github.com/fatedier/frp
+The original Apache License 2.0 and source notices are retained.
+This fork changes the project identity, commands, dashboards, build and
+operations tooling, and includes control-channel reliability changes.

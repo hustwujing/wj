@@ -9,18 +9,18 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/fatedier/frp/pkg/config"
-	flog "github.com/fatedier/frp/pkg/util/log"
-	"github.com/fatedier/frp/test/e2e/framework/consts"
-	"github.com/fatedier/frp/test/e2e/pkg/process"
+	"github.com/hustwujing/wj/pkg/config"
+	flog "github.com/hustwujing/wj/pkg/util/log"
+	"github.com/hustwujing/wj/test/e2e/framework/consts"
+	"github.com/hustwujing/wj/test/e2e/pkg/process"
 )
 
-// RunProcesses starts one frps and zero or more frpc processes from templates.
+// RunProcesses starts one wjs and zero or more wjc processes from templates.
 func (f *Framework) RunProcesses(serverTemplate string, clientTemplates []string) (*process.Process, []*process.Process) {
-	return f.RunProcessesWithBinaries(TestContext.FRPServerPath, TestContext.FRPClientPath, serverTemplate, clientTemplates)
+	return f.RunProcessesWithBinaries(TestContext.WJServerPath, TestContext.WJClientPath, serverTemplate, clientTemplates)
 }
 
-// RunProcessesWithBinaries starts one frps and zero or more frpc processes with explicit binary paths.
+// RunProcessesWithBinaries starts one wjs and zero or more wjc processes with explicit binary paths.
 func (f *Framework) RunProcessesWithBinaries(
 	serverBinaryPath string,
 	clientBinaryPath string,
@@ -33,8 +33,8 @@ func (f *Framework) RunProcessesWithBinaries(
 
 	maps.Copy(f.usedPorts, ports)
 
-	// Start frps.
-	serverPath := filepath.Join(f.TempDirectory, "frp-e2e-server-0")
+	// Start wjs.
+	serverPath := filepath.Join(f.TempDirectory, "wj-e2e-server-0")
 	err = os.WriteFile(serverPath, []byte(outs[0]), 0o600)
 	ExpectNoError(err)
 
@@ -54,10 +54,10 @@ func (f *Framework) RunProcessesWithBinaries(
 		time.Sleep(2 * time.Second)
 	}
 
-	// Start frpc(s).
+	// Start wjc(s).
 	clientProcesses := make([]*process.Process, 0, len(clientTemplates))
 	for i := range clientTemplates {
-		path := filepath.Join(f.TempDirectory, fmt.Sprintf("frp-e2e-client-%d", i))
+		path := filepath.Join(f.TempDirectory, fmt.Sprintf("wj-e2e-client-%d", i))
 		err = os.WriteFile(path, []byte(outs[1+i]), 0o600)
 		ExpectNoError(err)
 
@@ -72,7 +72,7 @@ func (f *Framework) RunProcessesWithBinaries(
 		err = p.Start()
 		ExpectNoError(err)
 	}
-	// Wait for each client's proxies to register with frps.
+	// Wait for each client's proxies to register with wjs.
 	// If any client has no proxies (e.g. visitor-only), fall back to sleep
 	// for the remaining time since visitors have no deterministic readiness signal.
 	allConfirmed := len(clientProcesses) > 0
@@ -93,8 +93,8 @@ func (f *Framework) RunProcessesWithBinaries(
 	return serverProcess, clientProcesses
 }
 
-func (f *Framework) RunFrps(args ...string) (*process.Process, string, error) {
-	p, output, err := f.StartFrps(args...)
+func (f *Framework) RunWjs(args ...string) (*process.Process, string, error) {
+	p, output, err := f.StartWjs(args...)
 	if err != nil {
 		return p, output, err
 	}
@@ -105,10 +105,10 @@ func (f *Framework) RunFrps(args ...string) (*process.Process, string, error) {
 	return p, p.Output(), nil
 }
 
-// StartFrps starts frps without an implicit sleep so tests can wait on an
+// StartWjs starts wjs without an implicit sleep so tests can wait on an
 // explicit readiness event.
-func (f *Framework) StartFrps(args ...string) (*process.Process, string, error) {
-	p := process.NewWithEnvs(TestContext.FRPServerPath, args, f.osEnvs)
+func (f *Framework) StartWjs(args ...string) (*process.Process, string, error) {
+	p := process.NewWithEnvs(TestContext.WJServerPath, args, f.osEnvs)
 	f.serverProcesses = append(f.serverProcesses, p)
 	err := p.Start()
 	if err != nil {
@@ -117,8 +117,8 @@ func (f *Framework) StartFrps(args ...string) (*process.Process, string, error) 
 	return p, p.Output(), nil
 }
 
-func (f *Framework) RunFrpc(args ...string) (*process.Process, string, error) {
-	p, output, err := f.StartFrpc(args...)
+func (f *Framework) RunWjc(args ...string) (*process.Process, string, error) {
+	p, output, err := f.StartWjc(args...)
 	if err != nil {
 		return p, output, err
 	}
@@ -129,10 +129,10 @@ func (f *Framework) RunFrpc(args ...string) (*process.Process, string, error) {
 	return p, p.Output(), nil
 }
 
-// StartFrpc starts frpc without an implicit sleep so tests can wait on an
+// StartWjc starts wjc without an implicit sleep so tests can wait on an
 // explicit login or proxy-readiness event.
-func (f *Framework) StartFrpc(args ...string) (*process.Process, string, error) {
-	p := process.NewWithEnvs(TestContext.FRPClientPath, args, f.osEnvs)
+func (f *Framework) StartWjc(args ...string) (*process.Process, string, error) {
+	p := process.NewWithEnvs(TestContext.WJClientPath, args, f.osEnvs)
 	f.clientProcesses = append(f.clientProcesses, p)
 	err := p.Start()
 	if err != nil {
@@ -143,7 +143,7 @@ func (f *Framework) StartFrpc(args ...string) (*process.Process, string, error) 
 
 func (f *Framework) GenerateConfigFile(content string) string {
 	f.configFileIndex++
-	path := filepath.Join(f.TempDirectory, fmt.Sprintf("frp-e2e-config-%d", f.configFileIndex))
+	path := filepath.Join(f.TempDirectory, fmt.Sprintf("wj-e2e-config-%d", f.configFileIndex))
 	err := os.WriteFile(path, []byte(content), 0o600)
 	ExpectNoError(err)
 	return path

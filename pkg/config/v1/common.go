@@ -1,4 +1,4 @@
-// Copyright 2023 The frp Authors
+// Copyright 2023 The wj Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -17,7 +17,7 @@ package v1
 import (
 	"maps"
 
-	"github.com/fatedier/frp/pkg/util/util"
+	"github.com/hustwujing/wj/pkg/util/util"
 )
 
 type AuthScope string
@@ -73,7 +73,7 @@ func (c *WebServerConfig) Complete() {
 }
 
 // MetricsServerConfig configures a separate listener for health checks, metrics
-// (frps only), and optional pprof handlers. It does not serve the web interface.
+// (wjs only), and optional pprof handlers. It does not serve the web interface.
 type MetricsServerConfig struct {
 	// Addr defaults to "127.0.0.1".
 	Addr string `json:"addr,omitempty"`
@@ -101,7 +101,7 @@ type TLSConfig struct {
 	TrustedCaFile string `json:"trustedCaFile,omitempty"`
 	// UseSystemCa enables server certificate verification using system CAs.
 	// If TrustedCaFile is also set, its certificates are added to the system CA pool.
-	// Only supported in frpc's transport.tls. With neither trust source, frpc skips verification.
+	// Only supported in wjc's transport.tls. With neither trust source, wjc skips verification.
 	UseSystemCa bool `json:"useSystemCa,omitempty"`
 	// ServerName specifies the custom server name of tls certificate. By
 	// default, server name if same to ServerAddr.
@@ -125,7 +125,7 @@ func (c *NatTraversalConfig) Clone() *NatTraversalConfig {
 }
 
 type LogConfig struct {
-	// This is destination where frp should write the logs.
+	// This is destination where wj should write the logs.
 	// If "console" is used, logs will be printed to stdout, otherwise,
 	// logs will be written to the specified file.
 	// By default, this value is "console".

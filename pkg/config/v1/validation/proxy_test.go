@@ -1,4 +1,4 @@
-// Copyright 2026 The frp Authors
+// Copyright 2026 The wj Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -19,7 +19,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	v1 "github.com/fatedier/frp/pkg/config/v1"
+	v1 "github.com/hustwujing/wj/pkg/config/v1"
 )
 
 func TestValidateDomainConfigForServerRejectsSubdomainHostCaseInsensitively(t *testing.T) {
@@ -31,31 +31,31 @@ func TestValidateDomainConfigForServerRejectsSubdomainHostCaseInsensitively(t *t
 	}{
 		{
 			name:          "lowercase subdomain",
-			subDomainHost: "frp.example.com",
-			customDomain:  "victim.frp.example.com",
+			subDomainHost: "wj.example.com",
+			customDomain:  "victim.wj.example.com",
 			wantErr:       true,
 		},
 		{
 			name:          "mixed case custom domain",
-			subDomainHost: "frp.example.com",
-			customDomain:  "victim.FRP.example.com",
+			subDomainHost: "wj.example.com",
+			customDomain:  "victim.WJ.example.com",
 			wantErr:       true,
 		},
 		{
 			name:          "mixed case wildcard domain",
-			subDomainHost: "frp.example.com",
-			customDomain:  "*.FRP.example.com",
+			subDomainHost: "wj.example.com",
+			customDomain:  "*.WJ.example.com",
 			wantErr:       true,
 		},
 		{
 			name:          "mixed case subdomain host",
-			subDomainHost: "FRP.Example.Com",
-			customDomain:  "victim.frp.example.com",
+			subDomainHost: "WJ.Example.Com",
+			customDomain:  "victim.wj.example.com",
 			wantErr:       true,
 		},
 		{
 			name:          "external domain",
-			subDomainHost: "frp.example.com",
+			subDomainHost: "wj.example.com",
 			customDomain:  "victim.example.net",
 		},
 	}
@@ -77,7 +77,7 @@ func TestValidateDomainConfigForServerRejectsSubdomainHostCaseInsensitively(t *t
 
 func TestValidateAnnotationsQualifiedName(t *testing.T) {
 	require.NoError(t, ValidateAnnotations(map[string]string{
-		"frp.e2e.test/foo":       "value1",
+		"wj.e2e.test/foo":        "value1",
 		"app.kubernetes.io/name": "value2",
 	}))
 	// The call site lowercases keys before validation.

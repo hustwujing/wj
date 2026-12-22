@@ -1,4 +1,4 @@
-// Copyright 2024 The frp Authors
+// Copyright 2024 The wj Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -17,7 +17,7 @@ package config
 import (
 	"fmt"
 
-	"github.com/fatedier/frp/pkg/util/util"
+	"github.com/hustwujing/wj/pkg/util/util"
 )
 
 type NumberPair struct {

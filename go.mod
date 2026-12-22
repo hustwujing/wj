@@ -1,4 +1,4 @@
-module github.com/fatedier/frp
+module github.com/hustwujing/wj
 
 go 1.26.0
 

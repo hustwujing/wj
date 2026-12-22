@@ -2,7 +2,7 @@ package naming
 
 import "strings"
 
-// AddUserPrefix builds the wire-level proxy name for frps by prefixing user.
+// AddUserPrefix builds the wire-level proxy name for wjs by prefixing user.
 func AddUserPrefix(user, name string) string {
 	if user == "" {
 		return name

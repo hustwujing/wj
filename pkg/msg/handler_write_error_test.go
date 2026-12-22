@@ -1,4 +1,4 @@
-// Copyright 2026 The frp Authors
+// Copyright 2026 The wj Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -77,7 +77,7 @@ func (w *regressionTransport) close() {
 	w.once.Do(func() { close(w.closed) })
 }
 
-// regressionControl uses the production FRP message encoder and production
+// regressionControl uses the production WJ message encoder and production
 // golib crypto.Writer. Only the final transport and incoming messages are fake.
 type regressionControl struct {
 	w           *libcrypto.Writer

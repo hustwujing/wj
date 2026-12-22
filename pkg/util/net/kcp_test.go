@@ -1,4 +1,4 @@
-// Copyright 2026 The frp Authors
+// Copyright 2026 The wj Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -64,7 +64,7 @@ func TestKCPListenerCloseCancelsPendingHandoff(t *testing.T) {
 	var loopID string
 	require.Eventually(t, func() bool {
 		for stack := range strings.SplitSeq(kcpGoroutineDump(t), "\n\n") {
-			if !strings.Contains(stack, "github.com/fatedier/frp/pkg/util/net.ListenKcp.func1()") ||
+			if !strings.Contains(stack, "github.com/hustwujing/wj/pkg/util/net.ListenKcp.func1()") ||
 				strings.Contains(stack, "github.com/xtaci/kcp-go/v5.(*Listener).AcceptKCP(") {
 				continue
 			}

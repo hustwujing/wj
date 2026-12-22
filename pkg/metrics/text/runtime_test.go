@@ -1,4 +1,4 @@
-// Copyright 2026 The frp Authors
+// Copyright 2026 The wj Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -103,7 +103,7 @@ func TestMemorySamplesMissingName(t *testing.T) {
 	require.Equal(t, uint64(0), s.value(rmMemoryClassesTotalBytes))
 }
 
-// TestMemStatsSameOrderAsClientGolang compares what frpc reports with what
+// TestMemStatsSameOrderAsClientGolang compares what wjc reports with what
 // client_golang reads from the same process at about the same time. The check is
 // deliberately loose: the two collectors sample the runtime one after the other,
 // so counters move by whatever the test itself allocates in between, and an exact

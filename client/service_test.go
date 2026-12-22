@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fatedier/frp/pkg/config/source"
-	v1 "github.com/fatedier/frp/pkg/config/v1"
+	"github.com/hustwujing/wj/pkg/config/source"
+	v1 "github.com/hustwujing/wj/pkg/config/v1"
 )
 
 type failingConnector struct {

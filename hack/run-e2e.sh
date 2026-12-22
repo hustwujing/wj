@@ -18,17 +18,17 @@ if [ "${LOG_LEVEL}" ]; then
     logLevel="${LOG_LEVEL}"
 fi
 
-frpcPath=${ROOT}/bin/frpc
-if [ "${FRPC_PATH}" ]; then
-    frpcPath="${FRPC_PATH}"
+wjcPath=${ROOT}/bin/wjc
+if [ "${WJC_PATH}" ]; then
+    wjcPath="${WJC_PATH}"
 fi
-frpsPath=${ROOT}/bin/frps
-if [ "${FRPS_PATH}" ]; then
-    frpsPath="${FRPS_PATH}"
+wjsPath=${ROOT}/bin/wjs
+if [ "${WJS_PATH}" ]; then
+    wjsPath="${WJS_PATH}"
 fi
 concurrency="16"
 if [ "${CONCURRENCY}" ]; then
     concurrency="${CONCURRENCY}"
 fi
 
-ginkgo -nodes=${concurrency} --poll-progress-after=60s ${ROOT}/test/e2e -- -frpc-path=${frpcPath} -frps-path=${frpsPath} -log-level=${logLevel} -debug=${debug}
+ginkgo -nodes=${concurrency} --poll-progress-after=60s ${ROOT}/test/e2e -- -wjc-path=${wjcPath} -wjs-path=${wjsPath} -log-level=${logLevel} -debug=${debug}

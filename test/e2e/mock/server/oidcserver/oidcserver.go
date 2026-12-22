@@ -1,4 +1,4 @@
-// Copyright 2026 The frp Authors
+// Copyright 2026 The wj Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -71,7 +71,7 @@ func New(options ...Option) *Server {
 		kid:          "test-key-1",
 		clientID:     "test-client",
 		clientSecret: "test-secret",
-		audience:     "frps",
+		audience:     "wjs",
 		subject:      "test-service",
 		expiresIn:    3600,
 	}

@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a bug to help us improve frp
+description: Report a bug to help us improve wj
 
 body:
 - type: markdown
@@ -15,17 +15,17 @@ body:
   validations:
     required: true
 - type: input
-  id: frpc-version
+  id: wjc-version
   attributes:
-    label: frpc Version
-    description: Include the output of `frpc -v`
+    label: wjc Version
+    description: Include the output of `wjc -v`
   validations:
     required: true
 - type: input
-  id: frps-version
+  id: wjs-version
   attributes:
-    label: frps Version
-    description: Include the output of `frps -v`
+    label: wjs Version
+    description: Include the output of `wjs -v`
   validations:
     required: true
 - type: input

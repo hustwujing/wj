@@ -8,13 +8,13 @@ import (
 
 	"github.com/onsi/ginkgo/v2"
 
-	"github.com/fatedier/frp/pkg/transport"
-	"github.com/fatedier/frp/test/e2e/framework"
-	"github.com/fatedier/frp/test/e2e/framework/consts"
-	"github.com/fatedier/frp/test/e2e/mock/server/httpserver"
-	"github.com/fatedier/frp/test/e2e/mock/server/streamserver"
-	"github.com/fatedier/frp/test/e2e/pkg/port"
-	"github.com/fatedier/frp/test/e2e/pkg/request"
+	"github.com/hustwujing/wj/pkg/transport"
+	"github.com/hustwujing/wj/test/e2e/framework"
+	"github.com/hustwujing/wj/test/e2e/framework/consts"
+	"github.com/hustwujing/wj/test/e2e/mock/server/httpserver"
+	"github.com/hustwujing/wj/test/e2e/mock/server/streamserver"
+	"github.com/hustwujing/wj/test/e2e/pkg/port"
+	"github.com/hustwujing/wj/test/e2e/pkg/request"
 )
 
 var _ = ginkgo.Describe("[Feature: Basic]", func() {
@@ -81,7 +81,7 @@ var _ = ginkgo.Describe("[Feature: Basic]", func() {
 				for _, test := range tests {
 					clientConf.WriteString(getProxyConf(test.proxyName, test.portName, test.extraConfig) + "\n")
 				}
-				// run frps and frpc
+				// run wjs and wjc
 				f.RunProcesses(serverConf, []string{clientConf.String()})
 
 				for _, test := range tests {
@@ -151,7 +151,7 @@ var _ = ginkgo.Describe("[Feature: Basic]", func() {
 				}
 				clientConf.WriteString(getProxyConf(test.proxyName, tests[i].customDomains, test.extraConfig) + "\n")
 			}
-			// run frps and frpc
+			// run wjs and wjc
 			f.RunProcesses(serverConf, []string{clientConf.String()})
 
 			for _, test := range tests {
@@ -234,7 +234,7 @@ var _ = ginkgo.Describe("[Feature: Basic]", func() {
 				}
 				clientConf.WriteString(getProxyConf(test.proxyName, tests[i].customDomains, test.extraConfig) + "\n")
 			}
-			// run frps and frpc
+			// run wjs and wjc
 			f.RunProcesses(serverConf, []string{clientConf.String()})
 
 			tlsConfig, err := transport.NewServerTLSConfig("", "", "")
@@ -418,7 +418,7 @@ var _ = ginkgo.Describe("[Feature: Basic]", func() {
 						clientVisitorConf.WriteString(config)
 					}
 				}
-				// run frps and frpc
+				// run wjs and wjc
 				f.RunProcesses(serverConf, []string{clientServerConf.String(), clientVisitorConf.String(), clientUser2VisitorConf.String()})
 
 				for _, test := range tests {
@@ -496,7 +496,7 @@ var _ = ginkgo.Describe("[Feature: Basic]", func() {
 				f.RunServer(port.GenName(test.proxyName), localServer)
 			}
 
-			// run frps and frpc
+			// run wjs and wjc
 			f.RunProcesses(serverConf, []string{clientConf.String()})
 
 			// Request without HTTP connect should get error

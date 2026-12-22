@@ -20,8 +20,8 @@ import (
 	"reflect"
 	"sync"
 
-	v1 "github.com/fatedier/frp/pkg/config/v1"
-	"github.com/fatedier/frp/pkg/msg"
+	v1 "github.com/hustwujing/wj/pkg/config/v1"
+	"github.com/hustwujing/wj/pkg/msg"
 )
 
 func init() {
@@ -52,7 +52,7 @@ func (pxy *XTCPProxy) Run() (remoteAddr string, err error) {
 	xl := pxy.xl
 
 	if pxy.rc.NatHoleController == nil {
-		err = fmt.Errorf("xtcp is not supported in frps")
+		err = fmt.Errorf("xtcp is not supported in wjs")
 		return
 	}
 	allowUsers := pxy.cfg.AllowUsers

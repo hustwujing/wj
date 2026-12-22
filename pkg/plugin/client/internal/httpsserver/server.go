@@ -1,4 +1,4 @@
-// Copyright 2026 The frp Authors
+// Copyright 2026 The wj Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-//go:build !frps
+//go:build !wjs
 
 package httpsserver
 
@@ -28,8 +28,8 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/fatedier/frp/pkg/transport"
-	httppkg "github.com/fatedier/frp/pkg/util/http"
+	"github.com/hustwujing/wj/pkg/transport"
+	httppkg "github.com/hustwujing/wj/pkg/util/http"
 )
 
 // snapshot is immutable after publication. Errors retain the last usable pair.

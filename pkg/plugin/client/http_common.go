@@ -1,4 +1,4 @@
-// Copyright 2026 The frp Authors
+// Copyright 2026 The wj Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-//go:build !frps
+//go:build !wjs
 
 package client
 
@@ -25,10 +25,10 @@ import (
 
 	"github.com/fatedier/golib/pool"
 
-	v1 "github.com/fatedier/frp/pkg/config/v1"
-	"github.com/fatedier/frp/pkg/plugin/client/internal/httpsserver"
-	"github.com/fatedier/frp/pkg/util/log"
-	netpkg "github.com/fatedier/frp/pkg/util/net"
+	v1 "github.com/hustwujing/wj/pkg/config/v1"
+	"github.com/hustwujing/wj/pkg/plugin/client/internal/httpsserver"
+	"github.com/hustwujing/wj/pkg/util/log"
+	netpkg "github.com/hustwujing/wj/pkg/util/net"
 )
 
 const httpBridgeReadHeaderTimeout = 60 * time.Second

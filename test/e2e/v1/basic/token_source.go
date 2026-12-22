@@ -1,4 +1,4 @@
-// Copyright 2025 The frp Authors
+// Copyright 2025 The wj Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -24,9 +24,9 @@ import (
 
 	"github.com/onsi/ginkgo/v2"
 
-	"github.com/fatedier/frp/test/e2e/framework"
-	"github.com/fatedier/frp/test/e2e/framework/consts"
-	"github.com/fatedier/frp/test/e2e/pkg/port"
+	"github.com/hustwujing/wj/test/e2e/framework"
+	"github.com/hustwujing/wj/test/e2e/framework/consts"
+	"github.com/hustwujing/wj/test/e2e/pkg/port"
 )
 
 var _ = ginkgo.Describe("[Feature: TokenSource]", func() {
@@ -214,7 +214,7 @@ auth.tokenSource.file.path = "%s"
 
 			serverConfigPath := f.GenerateConfigFile(serverConf)
 
-			_, _, _ = f.RunFrps("-c", serverConfigPath)
+			_, _, _ = f.RunWjs("-c", serverConfigPath)
 
 			// Server should have failed to start, so the port should not be listening.
 			conn, err := net.DialTimeout("tcp", net.JoinHostPort("127.0.0.1", strconv.Itoa(serverPort)), 1*time.Second)
@@ -258,10 +258,10 @@ remotePort = %d
 			serverConfigPath := f.GenerateConfigFile(serverConf)
 			clientConfigPath := f.GenerateConfigFile(clientConf)
 
-			_, _, err := f.RunFrps("-c", serverConfigPath, "--allow-unsafe=TokenSourceExec")
+			_, _, err := f.RunWjs("-c", serverConfigPath, "--allow-unsafe=TokenSourceExec")
 			framework.ExpectNoError(err)
 
-			_, _, err = f.RunFrpc("-c", clientConfigPath, "--allow-unsafe=TokenSourceExec")
+			_, _, err = f.RunWjc("-c", clientConfigPath, "--allow-unsafe=TokenSourceExec")
 			framework.ExpectNoError(err)
 
 			framework.NewRequestExpect(f).Port(remotePort).Ensure()
@@ -300,10 +300,10 @@ remotePort = %d
 			serverConfigPath := f.GenerateConfigFile(serverConf)
 			clientConfigPath := f.GenerateConfigFile(clientConf)
 
-			_, _, err := f.RunFrps("-c", serverConfigPath, "--allow-unsafe=TokenSourceExec")
+			_, _, err := f.RunWjs("-c", serverConfigPath, "--allow-unsafe=TokenSourceExec")
 			framework.ExpectNoError(err)
 
-			_, _, err = f.RunFrpc("-c", clientConfigPath, "--allow-unsafe=TokenSourceExec")
+			_, _, err = f.RunWjc("-c", clientConfigPath, "--allow-unsafe=TokenSourceExec")
 			framework.ExpectNoError(err)
 
 			framework.NewRequestExpect(f).Port(remotePort).Ensure()
@@ -344,10 +344,10 @@ remotePort = %d
 			serverConfigPath := f.GenerateConfigFile(serverConf)
 			clientConfigPath := f.GenerateConfigFile(clientConf)
 
-			_, _, err := f.RunFrps("-c", serverConfigPath, "--allow-unsafe=TokenSourceExec")
+			_, _, err := f.RunWjs("-c", serverConfigPath, "--allow-unsafe=TokenSourceExec")
 			framework.ExpectNoError(err)
 
-			_, _, err = f.RunFrpc("-c", clientConfigPath, "--allow-unsafe=TokenSourceExec")
+			_, _, err = f.RunWjc("-c", clientConfigPath, "--allow-unsafe=TokenSourceExec")
 			framework.ExpectNoError(err)
 
 			framework.NewRequestExpect(f).Port(remotePort).Ensure()
@@ -369,7 +369,7 @@ auth.tokenSource.exec.args = [%q]
 
 			serverConfigPath := f.GenerateConfigFile(serverConf)
 
-			_, output, err := f.RunFrps("verify", "-c", serverConfigPath)
+			_, output, err := f.RunWjs("verify", "-c", serverConfigPath)
 			framework.ExpectNoError(err)
 			framework.ExpectContainSubstring(output, "unsafe feature \"TokenSourceExec\" is not enabled")
 		})

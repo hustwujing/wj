@@ -3,9 +3,9 @@
 ## Development Commands
 
 ### Build
-- `make build` - Build both frps and frpc binaries
-- `make frps` - Build server binary only
-- `make frpc` - Build client binary only
+- `make build` - Build both wjs and wjc binaries
+- `make wjs` - Build server binary only
+- `make wjc` - Build client binary only
 - `make all` - Build everything with formatting
 
 ### Testing
@@ -22,7 +22,7 @@
 - `golangci-lint run` - Run comprehensive linting (configured in .golangci.yml)
 
 ### Assets
-- `make web` - Build web dashboards (frps and frpc)
+- `make web` - Build web dashboards (wjs and wjc)
 
 ### Cleanup
 - `make clean` - Remove built binaries and temporary files

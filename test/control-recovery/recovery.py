@@ -1,4 +1,4 @@
-"""Run against locally built frpc-new and frps-new in the working directory."""
+"""Run against locally built wjc-new and wjs-new in the working directory."""
 import os
 import secrets
 import signal
@@ -64,7 +64,7 @@ remotePort = {public}
     sockets[1].close()
     processes = []
     try:
-        for role, config in (("frps", server), ("frpc", client)):
+        for role, config in (("wjs", server), ("wjc", client)):
             path = folder / (role + ".toml")
             path.write_text(config)
             with (folder / role).open("wb") as log:
@@ -74,7 +74,7 @@ remotePort = {public}
         check(public)
         processes[0].send_signal(signal.SIGSTOP)
         time.sleep(7)
-        assert b"heartbeat timeout" in (folder / "frpc").read_bytes()
+        assert b"heartbeat timeout" in (folder / "wjc").read_bytes()
         start = time.monotonic()
         processes[0].send_signal(signal.SIGCONT)
         check(public)

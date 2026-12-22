@@ -3,11 +3,11 @@ package prometheus
 import (
 	"github.com/prometheus/client_golang/prometheus"
 
-	"github.com/fatedier/frp/server/metrics"
+	"github.com/hustwujing/wj/server/metrics"
 )
 
 const (
-	namespace       = "frp"
+	namespace       = "wj"
 	serverSubsystem = "server"
 )
 
@@ -62,7 +62,7 @@ func newServerMetrics() *serverMetrics {
 			Namespace: namespace,
 			Subsystem: serverSubsystem,
 			Name:      "client_counts",
-			Help:      "The current client counts of frps",
+			Help:      "The current client counts of wjs",
 		}),
 		proxyCount: prometheus.NewGaugeVec(prometheus.GaugeOpts{
 			Namespace: namespace,

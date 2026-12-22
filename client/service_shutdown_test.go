@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fatedier/frp/client/proxy"
-	"github.com/fatedier/frp/client/visitor"
-	v1 "github.com/fatedier/frp/pkg/config/v1"
-	"github.com/fatedier/frp/pkg/msg"
+	"github.com/hustwujing/wj/client/proxy"
+	"github.com/hustwujing/wj/client/visitor"
+	v1 "github.com/hustwujing/wj/pkg/config/v1"
+	"github.com/hustwujing/wj/pkg/msg"
 )
 
 type gracefulCloseTestConnector struct {

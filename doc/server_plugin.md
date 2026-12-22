@@ -1,9 +1,9 @@
 ### Server Plugin
 
-frp server plugin is aimed to extend frp's ability without modifying the Golang code.
+wj server plugin is aimed to extend wj's ability without modifying the Golang code.
 
-An external server should run in a different process receiving RPC calls from frps.
-Before frps is doing some operations, it will send RPC requests to notify the external RPC server and act according to its response.
+An external server should run in a different process receiving RPC calls from wjs.
+Before wjs is doing some operations, it will send RPC requests to notify the external RPC server and act according to its response.
 
 ### RPC request
 
@@ -17,7 +17,7 @@ When a server plugin accepts an operation request, it can respond with three dif
 
 ### Interface
 
-HTTP path can be configured for each manage plugin in frps. We'll assume for this example that it's `/handler`.
+HTTP path can be configured for each manage plugin in wjs. We'll assume for this example that it's `/handler`.
 
 A request to the RPC server will look like:
 
@@ -37,7 +37,7 @@ X-Frp-Reqid: for tracing
 
 The response can look like any of the following:
 
-* Non-200 HTTP response status code (this will automatically tell frps that the request should fail)
+* Non-200 HTTP response status code (this will automatically tell wjs that the request should fail)
 
 * Reject operation:
 
@@ -160,7 +160,7 @@ if you have too many proxies bound to a single client, as this may exhaust the s
 
 #### Ping
 
-Heartbeat from frpc
+Heartbeat from wjc
 
 ```
 {
@@ -178,7 +178,7 @@ Heartbeat from frpc
 
 #### NewWorkConn
 
-New work connection received from frpc (RPC sent after `run_id` is matched with an existing frp connection)
+New work connection received from wjc (RPC sent after `run_id` is matched with an existing wj connection)
 
 ```
 {
@@ -217,7 +217,7 @@ New user connection received from proxy (support `tcp`, `stcp`, `https` and `tcp
 ### Server Plugin Configuration
 
 ```toml
-# frps.toml
+# wjs.toml
 bindPort = 7000
 
 [[httpPlugins]]
@@ -249,7 +249,7 @@ Metadata entries under each proxy configuration will be sent in `NewProxy` op on
 This is an example of metadata entries:
 
 ```toml
-# frpc.toml
+# wjc.toml
 serverAddr = "127.0.0.1"
 serverPort = 7000
 user = "fake"

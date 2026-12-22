@@ -27,7 +27,7 @@ import (
 	"time"
 )
 
-// RandID return a rand string used in frp.
+// RandID return a rand string used in wj.
 func RandID() (id string, err error) {
 	return RandIDWithLen(16)
 }

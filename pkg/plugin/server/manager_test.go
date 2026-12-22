@@ -25,8 +25,8 @@ import (
 
 	goliblog "github.com/fatedier/golib/log"
 
-	"github.com/fatedier/frp/pkg/msg"
-	frplog "github.com/fatedier/frp/pkg/util/log"
+	"github.com/hustwujing/wj/pkg/msg"
+	wjlog "github.com/hustwujing/wj/pkg/util/log"
 )
 
 type testPlugin struct {
@@ -65,14 +65,14 @@ func captureLogOutput(t *testing.T) *logCapture {
 
 	logCaptureMu.Lock()
 	logOutput := &logCapture{}
-	oldLogger := frplog.Logger
-	frplog.Logger = goliblog.New(
+	oldLogger := wjlog.Logger
+	wjlog.Logger = goliblog.New(
 		goliblog.WithOutput(logOutput),
 		goliblog.WithLevel(goliblog.TraceLevel),
 		goliblog.WithCaller(false),
 	)
 	t.Cleanup(func() {
-		frplog.Logger = oldLogger
+		wjlog.Logger = oldLogger
 		logCaptureMu.Unlock()
 	})
 	return logOutput
